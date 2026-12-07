@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Sun Sets. The Grid Can't. | ME 454 Group 2</title>
+<meta name="description" content="Clean power for a quarter of Saudi Arabia, with nuclear to carry the night. An interactive story by ME 454 Group 2, ME Expo 2026.">
+<meta name="theme-color" content="#0f1330">
+<meta property="og:title" content="The Sun Sets. The Grid Can't.">
+<meta property="og:description" content="Clean power for a quarter of Saudi Arabia, with nuclear to carry the night. ME 454 Group 2.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1330'/%3E%3Ccircle cx='44' cy='40' r='12' fill='%23ffc93c'/%3E%3Cpath d='M10 50 V36 a10 10 0 0 1 20 0 V50Z' fill='none' stroke='%233cc8ff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="chapter-pill" id="chapterPill" aria-hidden="true"><span id="chapterPillText">01 · TODAY</span></div>
+
+<!-- ============ HERO ============ -->
+<header id="hero" class="hero">
+  <div class="hero-sticky">
+    <div class="sky sky-dusk"></div>
+    <div class="sky sky-night" id="skyNight"></div>
+    <div class="stars" id="stars"></div>
+
+    <div class="hero-top">
+      <span class="mono"><b class="c-sun">ME EXPO</b> · 2026</span>
+      <span class="mono">ME 454 · GROUP 2</span>
+    </div>
+
+    <div class="hero-text">
+      <h1>
+        <span class="h1-a">THE SUN SETS.</span>
+        <span class="h1-b" id="h1b">THE GRID CAN'T.</span>
+      </h1>
+      <p class="hero-sub">Clean power for a quarter of Saudi Arabia, with nuclear to carry the night.</p>
+    </div>
+
+    <svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd76a" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#ff9a3c" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="winGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#3cc8ff" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#3cc8ff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g id="sun">
+        <circle cx="318" cy="150" r="60" fill="url(#sunGlow)"/>
+        <circle cx="318" cy="150" r="30" fill="#ffc93c"/>
+      </g>
+      <!-- far dunes -->
+      <path d="M0 175 Q60 150 130 165 T260 160 T400 158 V220 H0Z" fill="#1d2350"/>
+      <!-- turbines -->
+      <g class="turbine" transform="translate(120 128)">
+        <line x1="0" y1="0" x2="0" y2="40" stroke="#c9d1ff" stroke-width="1.6"/>
+        <g class="blades"><path d="M0 0 L0 -18 M0 0 L15.6 9 M0 0 L-15.6 9" stroke="#e9edff" stroke-width="1.8" stroke-linecap="round"/></g>
+      </g>
+      <g class="turbine t2" transform="translate(146 140)">
+        <line x1="0" y1="0" x2="0" y2="30" stroke="#c9d1ff" stroke-width="1.4"/>
+        <g class="blades"><path d="M0 0 L0 -13 M0 0 L11.3 6.5 M0 0 L-11.3 6.5" stroke="#e9edff" stroke-width="1.5" stroke-linecap="round"/></g>
+      </g>
+      <!-- reactor domes -->
+      <g transform="translate(196 140)">
+        <path d="M0 34 V14 a14 14 0 0 1 28 0 V34" fill="#141a40" stroke="#3cc8ff" stroke-width="2"/>
+        <path d="M36 34 V14 a14 14 0 0 1 28 0 V34" fill="#141a40" stroke="#3cc8ff" stroke-width="2"/>
+        <g id="domeGlow" opacity="0">
+          <circle cx="14" cy="16" r="9" fill="url(#winGlow)"/>
+          <circle cx="50" cy="16" r="9" fill="url(#winGlow)"/>
+        </g>
+        <circle cx="14" cy="16" r="2.4" fill="#3cc8ff"/>
+        <circle cx="50" cy="16" r="2.4" fill="#3cc8ff"/>
+      </g>
+      <!-- near ground -->
+      <path d="M0 182 Q100 168 200 176 T400 172 V220 H0Z" fill="#141a40"/>
+    </svg>
+
+    <a class="scroll-cue" href="#today" id="scrollCue"><span>Scroll to begin</span><i></i></a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 01 TODAY ============ -->
+<section id="today" class="chapter" data-chapter="01 · TODAY">
+  <div class="wrap">
+    <p class="kicker reveal"><span>01</span> Today</p>
+    <h2 class="reveal">Every kilowatt-hour is paid for in fuel we could export.</h2>
+    <p class="lead reveal">Saudi Arabia makes all of its electricity by burning oil and gas. The oil that goes into power plants is oil that never reaches the export market.</p>
+
+    <div class="stat-row">
+      <div class="stat reveal">
+        <b><span class="count" data-to="500">0</span> <small>TWh</small></b>
+        <span>a year, all from oil &amp; gas</span>
+      </div>
+      <div class="stat reveal">
+        <b class="c-co2"><span class="count" data-to="215">0</span> <small>Mt</small></b>
+        <span>of CO₂ a year</span>
+      </div>
+      <div class="stat reveal">
+        <b>1 <small>in</small> 3</b>
+        <span>kWh made by burning oil</span>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <p class="card-title">Tap a bulb: what makes your electricity?</p>
+      <div class="bulbs" id="bulbs" role="group" aria-label="Nine bulbs representing today's electricity"></div>
+      <p class="bulb-info" id="bulbInfo">Each bulb is one ninth of the kingdom's power.</p>
+    </div>
+
+    <div class="card reveal" id="splitCard">
+      <p class="card-title">Oil makes a third of the power, but half the CO₂</p>
+      <div class="split">
+        <span class="split-label">Energy</span>
+        <div class="split-bar">
+          <i class="seg oil" style="--w:33.3%">Oil 167</i>
+          <i class="seg gas" style="--w:66.7%">Gas 333 TWh</i>
+        </div>
+        <span class="split-label">CO₂</span>
+        <div class="split-bar">
+          <i class="seg oil" style="--w:48.8%">Oil 105</i>
+          <i class="seg gas" style="--w:51.2%">Gas 110 Mt</i>
+        </div>
+      </div>
+      <p class="note">Oil plants run at about 40% efficiency and emit 0.630 Mt CO₂ per TWh. Modern gas plants reach 60% and emit 0.330. Remember this; it decides our whole plan.</p>
+    </div>
+
+    <h3 class="reveal">How we got here</h3>
+    <p class="reveal swipe-hint">Swipe the timeline →</p>
+    <ol class="timeline reveal" id="timeline">
+      <li><em>Decades</em><b>Burning crude for power</b><p>Summer air-conditioning peaks are met by burning oil and gas directly in power plants.</p></li>
+      <li><em>2010</em><b>K.A.CARE founded</b><p>King Abdullah City for Atomic and Renewable Energy is set up to plan nuclear and renewable power.</p></li>
+      <li><em>2016</em><b>Vision 2030</b><p>The kingdom commits to diversifying its economy away from oil.</p></li>
+      <li><em>2017</em><b>Renewables program</b><p>The National Renewable Energy Program (NREP) launches its solar and wind auctions.</p></li>
+      <li><em>2021</em><b>Sakaka &amp; Sudair</b><p>Sakaka, the first utility-scale solar plant, delivers 900 GWh a year. Sudair's 1.5 GW is bid at 1.239 ¢/kWh.</p></li>
+      <li><em>2022</em><b>Dumat Al Jandal</b><p>The first wind farm: 400 MW running at a 40% capacity factor.</p></li>
+      <li><em>2024</em><b>Barakah, next door</b><p>The UAE's four APR1400 reactors all run, making about 25% of the UAE's electricity.</p></li>
+      <li class="now"><em>2026</em><b>Khor Duwaiheen</b><p>Site chosen for KSA's first 2.8 GW nuclear plant. US–KSA nuclear cooperation agreement signed in July.</p></li>
+      <li class="next"><em>Next</em><b>Our plan →</b><p>Keep scrolling.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 02 OIL FIRST ============ -->
+<section id="oilfirst" class="chapter" data-chapter="02 · OIL FIRST">
+  <div class="wrap">
+    <p class="kicker reveal"><span>02</span> The key decision</p>
+    <h2 class="reveal">Which fire do we put out first?</h2>
+    <p class="lead reveal">The brief: supply 125 TWh of clean power, a quarter of demand, and cut CO₂ by at least 30%. Same clean energy, two strategies. Try both.</p>
+
+    <div class="card reveal">
+      <div class="toggle" role="tablist" id="oilToggle">
+        <button role="tab" aria-selected="false" data-mode="avg">Replace an average slice</button>
+        <button role="tab" aria-selected="true" data-mode="oil">Replace oil first</button>
+      </div>
+
+      <div class="meter" id="co2Meter">
+        <div class="meter-track">
+          <div class="meter-fill" id="meterFill"></div>
+          <div class="meter-target" style="--at:60%"><span>30% target</span></div>
+        </div>
+        <div class="meter-scale"><span>0%</span><span>25%</span><span>50%</span></div>
+      </div>
+
+      <div class="meter-result">
+        <b id="meterValue">34.7%</b>
+        <span id="meterVerdict" class="pass">CO₂ cut · passes</span>
+      </div>
+      <p class="formula" id="meterFormula">125 TWh × 0.630 ÷ 215 Mt = 36.6% gross, 34.7% after counting the CO₂ from building the plants</p>
+      <p class="note" id="meterNote">Oil is the dirtiest fuel per kWh, so every clean kWh that replaces oil removes almost twice the CO₂ of one that replaces gas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 THE PLAN ============ -->
+<section id="plan" class="chapter" data-chapter="03 · THE PLAN">
+  <div class="wrap">
+    <p class="kicker reveal"><span>03</span> The plan · 125 TWh clean</p>
+    <h2 class="reveal">Sun for the day. Wind for the evening. Nuclear for the night.</h2>
+    <p class="lead reveal">A mixed-integer optimizer chose the cheapest mix that meets the energy, carbon and 24-hour firm-power targets. Tap each part.</p>
+
+    <div class="mixbar reveal" id="mixbar" role="tablist">
+      <button class="mx solar" data-tech="solar" style="--w:54.2%" aria-selected="true"><span>SOLAR 68</span></button>
+      <button class="mx wind" data-tech="wind" style="--w:26.4%"><span>WIND 33</span></button>
+      <button class="mx nuc" data-tech="nuc" style="--w:19.4%"><span>NUC 24</span></button>
+    </div>
+    <div class="mixbar-sub reveal">
+      <button class="chip" data-tech="battery">+ 55.1 GWh batteries</button>
+      <button class="chip" data-tech="all">Show everything on the map</button>
+    </div>
+
+    <div class="plan-detail card reveal" id="planDetail" aria-live="polite"></div>
+
+    <div class="map-card card reveal">
+      <svg id="ksaMap" viewBox="0 0 400 330" role="img" aria-label="Map of Saudi Arabia with planned sites"></svg>
+      <p class="note center">Site positions are approximate.</p>
+    </div>
+
+    <div class="totals reveal">
+      <div><b>$49.4B</b><span>to build</span></div>
+      <div><b>$4.34B</b><span>a year, all-in</span></div>
+      <div><b>3.47¢</b><span>per kWh</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 THE NIGHT ============ -->
+<section id="night" class="chapter night" data-chapter="04 · THE NIGHT">
+  <div class="wrap">
+    <p class="kicker reveal"><span>04</span> The night</p>
+    <h2 class="reveal">Batteries cover one night. <span class="c-nuc">Past 24 hours, nuclear wins.</span></h2>
+    <p class="lead reveal">Solar is the cheapest electricity in the world here, until the sun goes down or a sandstorm rolls in. Then you need <em>firm</em> power: output you can count on at any hour.</p>
+
+    <div class="card reveal">
+      <p class="card-title">How long is the dark? Drag to find out.</p>
+      <div class="dark-scene" id="darkScene">
+        <div class="dark-sky" id="darkSky"></div>
+        <div class="dark-label" id="darkLabel">Night + a dusty morning</div>
+        <div class="vs">
+          <div class="vs-side">
+            <div class="batt-stack" id="battStack"></div>
+            <span>Batteries needed for 1 kW</span>
+            <b id="battKwh">24 kWh</b>
+          </div>
+          <div class="vs-side">
+            <div class="reactor-one">
+              <svg viewBox="0 0 64 60" aria-hidden="true"><path d="M8 58 V28 a24 24 0 0 1 48 0 V58" fill="#141a40" stroke="#3cc8ff" stroke-width="3"/><circle cx="32" cy="28" r="5" fill="#3cc8ff" class="pulse-dot"/></svg>
+            </div>
+            <span>Nuclear for 1 kW</span>
+            <b>1 kW, any duration</b>
+          </div>
+        </div>
+      </div>
+
+      <label class="range-label" for="hours"><span>Hours without sun</span><b id="hoursOut">24 h</b></label>
+      <input type="range" id="hours" min="4" max="72" step="1" value="24">
+
+      <div class="price-row">
+        <span>Battery price</span>
+        <div class="chips" id="priceChips">
+          <button class="chip" data-price="75">$75/kWh</button>
+          <button class="chip on" data-price="150">$150/kWh</button>
+          <button class="chip" data-price="250">$250/kWh</button>
+        </div>
+      </div>
+
+      <div class="cost-bars">
+        <div class="cb"><span>Battery</span><div class="cb-track"><i id="cbBatt"></i></div><b id="cbBattV">$472</b></div>
+        <div class="cb"><span>Nuclear</span><div class="cb-track"><i id="cbNuc" class="nuc"></i></div><b>$460</b></div>
+      </div>
+      <p class="unit-note">Yearly cost of keeping 1 kW of firm power available</p>
+      <p class="verdict" id="nightVerdict">About even: this is the crossover.</p>
+
+      <svg id="nightChart" class="chart" viewBox="0 0 320 170" aria-label="Firm power cost versus outage length"></svg>
+    </div>
+
+    <div class="card reveal">
+      <p class="card-title">Our 5.7 GW of firm power, at midnight</p>
+      <div class="firm-bar">
+        <i class="nuc" style="--w:51.6%"><b>2.95</b> Nuclear</i>
+        <i class="batt" style="--w:40.2%"><b>2.30</b> Battery</i>
+        <i class="wind" style="--w:8.2%"></i>
+      </div>
+      <p class="note">Plus 0.47 GW of wind we can count on during a calm. Solar gives 0. The 2 × APR1400 hold 2.8 GW steady, the same size as KSA's planned first nuclear plant.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 THE RESULT ============ -->
+<section id="result" class="chapter" data-chapter="05 · THE RESULT">
+  <div class="wrap">
+    <p class="kicker reveal"><span>05</span> The result · then vs. now</p>
+    <h2 class="reveal">Drag from today to our plan.</h2>
+
+    <div class="card reveal">
+      <div class="ba-labels"><span>Today</span><span>Our plan</span></div>
+      <input type="range" id="baSlider" min="0" max="100" value="0" aria-label="Today to our plan">
+      <div class="ba-bar" id="baBar">
+        <i class="oil"></i><i class="gas"></i><i class="sun"></i><i class="wnd"></i><i class="nucb"></i>
+      </div>
+      <div class="ba-legend">
+        <span><i class="oil"></i>Oil <b id="baOil">167</b></span>
+        <span><i class="gas"></i>Gas <b>333</b></span>
+        <span><i class="sun"></i>Solar <b id="baSun">0</b></span>
+        <span><i class="wnd"></i>Wind <b id="baWnd">0</b></span>
+        <span><i class="nucb"></i>Nuclear <b id="baNuc">0</b></span>
+      </div>
+      <p class="unit-note">TWh per year</p>
+      <div class="ba-stats">
+        <div><b id="baCo2" class="c-co2">215</b><span>Mt CO₂ a year</span></div>
+        <div><b id="baCut">0%</b><span>CO₂ cut (target 30%)</span></div>
+        <div><b id="baBbl">0</b><span>barrels of oil freed a day</span></div>
+      </div>
+    </div>
+
+    <div class="stat-row three">
+      <div class="stat box reveal"><b class="c-wind">−<span class="count" data-to="35">0</span>%</b><span>CO₂, target was −30%</span></div>
+      <div class="stat box reveal"><b class="c-sun"><span class="count" data-to="504">0</span>k</b><span>barrels of oil freed per day</span></div>
+      <div class="stat box reveal"><b>$4.3B</b><span>a year to run</span></div>
+    </div>
+
+    <div class="card reveal">
+      <p class="card-title">Oil is worth more sold than burned</p>
+      <label class="range-label" for="oilPrice"><span>Oil export price</span><b id="oilPriceOut">$80 / barrel</b></label>
+      <input type="range" id="oilPrice" min="40" max="120" step="5" value="80">
+      <div class="barrels" id="barrels"></div>
+      <div class="ba-stats two">
+        <div><b id="oilValue" class="c-sun">$14.7B</b><span>a year of freed oil</span></div>
+        <div><b id="oilRatio">3.4×</b><span>what the clean fleet costs to run</span></div>
+      </div>
+      <p class="note">184 million barrels a year. Each APR1400 alone frees about 44,500 barrels a day. This is an opportunity value, not cash profit: the freed oil still needs export capacity and buyers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 MATERIALS ============ -->
+<section id="materials" class="chapter" data-chapter="06 · MATERIALS">
+  <div class="wrap">
+    <p class="kicker reveal"><span>06</span> Inside the APR1400</p>
+    <h2 class="reveal">Four walls between the fuel and you.</h2>
+    <p class="lead reveal">Reactor safety is a materials problem. Each barrier is built from a material picked for what radiation, heat and water do to it over 60 years. Tap a layer.</p>
+
+    <div class="card reveal barriers">
+      <svg id="barrierSvg" viewBox="0 0 240 240" aria-label="Defense-in-depth barriers">
+        <g class="ring" data-b="3"><circle cx="120" cy="120" r="112"/></g>
+        <g class="ring" data-b="2"><circle cx="120" cy="120" r="84"/></g>
+        <g class="ring" data-b="1"><circle cx="120" cy="120" r="56"/></g>
+        <g class="ring" data-b="0"><circle cx="120" cy="120" r="28"/></g>
+        <text x="120" y="124" text-anchor="middle" class="ring-t">UO₂</text>
+      </svg>
+      <div class="barrier-tabs" id="barrierTabs"></div>
+      <div class="barrier-info" id="barrierInfo" aria-live="polite"></div>
+    </div>
+
+    <h3 class="reveal">Built for the Saudi climate</h3>
+    <div class="grid2">
+      <div class="mini reveal"><b>Hot Gulf seawater</b><p>Warm, salty cooling water lowers efficiency and attacks metal. Condensers use titanium or other seawater-resistant alloys.</p></div>
+      <div class="mini reveal"><b>Desert heat</b><p>High air temperatures age cables and seals faster and need care when pouring and curing thick containment concrete.</p></div>
+      <div class="mini reveal"><b>Sand &amp; dust</b><p>Dust wears air intakes and filters at the plant. On the solar side, robotic cleaning keeps panels from losing output.</p></div>
+      <div class="mini reveal"><b>Low seismicity</b><p>The Gulf coast is far calmer than the Red Sea rift, one reason Khor Duwaiheen suits a large reactor.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 VISION ============ -->
+<section id="vision" class="chapter" data-chapter="07 · OUR VISION">
+  <div class="wrap">
+    <p class="kicker reveal"><span>07</span> Our vision</p>
+    <h2 class="reveal">Decide now. Adapt later.</h2>
+    <p class="lead reveal">A reactor takes about 8 years to build; solar, wind and batteries take 1 to 2. So the reactor count is the one choice we must lock in today. We tested 1 to 7 reactors across 27 possible futures (interest rate × battery price × outage length). Tap a bar.</p>
+
+    <div class="card reveal">
+      <p class="card-title">Worst-case regret: how much you overpay if the future goes against you</p>
+      <div class="regret" id="regret"></div>
+      <div class="regret-info" id="regretInfo" aria-live="polite"></div>
+    </div>
+
+    <ol class="roadmap">
+      <li class="reveal"><em>2026</em><b>Decide</b><p>Commit to 2 × APR1400 at Khor Duwaiheen. Reserve the site for units 3 and 4, the way Barakah was laid out.</p></li>
+      <li class="reveal"><em>2027–30</em><b>Build the fast stuff</b><p>Scale up solar at Sudair, Shuaibah, Al Jouf and Bisha, wind along Al Jouf and the Red Sea coast, and 55 GWh of batteries. Start the SMR at NEOM for power and desalinated water.</p></li>
+      <li class="reveal"><em>~2034</em><b>The reactors switch on</b><p>After a Barakah-like build of about 8 years, 2.8 GW of steady power carries every night and every sandstorm.</p></li>
+      <li class="reveal"><em>Beyond</em><b>Adapt</b><p>If cheap financing is available (around 3%), add units 3 and 4 and build a Barakah twin. If not, add batteries. Both stay open.</p></li>
+    </ol>
+
+    <blockquote class="vision-quote reveal">
+      Three quarters of the oil we burn for power, sold instead of burned. And a grid that keeps running after the sun sets.
+    </blockquote>
+  </div>
+</section>
+
+<!-- ============ 08 QUIZ ============ -->
+<section id="quiz" class="chapter" data-chapter="08 · MYTH OR FACT">
+  <div class="wrap">
+    <p class="kicker reveal"><span>08</span> Myth or fact?</p>
+    <h2 class="reveal">Test yourself.</h2>
+    <p class="lead reveal">Honest engineering includes saying where nuclear is <em>not</em> the answer.</p>
+    <div class="quiz" id="quizBox"></div>
+    <p class="quiz-score reveal" id="quizScore"></p>
+  </div>
+</section>
+
+<!-- ============ TEAM ============ -->
+<footer id="team" class="chapter team" data-chapter="TEAM">
+  <div class="wrap">
+    <p class="kicker"><span>☀︎</span> Team · Group 2</p>
+    <ul class="names">
+      <li>Abdullah Kurdi</li>
+      <li>Ali Al-yami</li>
+      <li>Ghaida Al-timyat</li>
+      <li>Nawaf Al-zahrani</li>
+    </ul>
+    <div class="course">
+      <div><b>ME 454</b><span>Materials in Nuclear Power Plants</span></div>
+      <div><span>Supervised by</span><b>Prof. Zuhair Gasem</b></div>
+    </div>
+
+    <button class="share" id="shareBtn">Share this story</button>
+
+    <details>
+      <summary>Assumptions &amp; method</summary>
+      <p>Baseline: 500 TWh, one third oil (40% efficient), two thirds gas (60% efficient), using the course "Fuels: energy and carbon" factors. Lifecycle CO₂ uses IPCC AR5 medians (nuclear 12, wind ≈12, solar 48 g/kWh), giving final emissions of 215 − 78.75 + 4.1 = 140.3 Mt/yr.</p>
+      <p>Costs are levelized at a 6% real discount rate with interest during construction, O&amp;M and fuel. APR1400 6.8 ¢/kWh, SMR 11.1 ¢/kWh. Solar and wind use real Saudi auction tariffs (1.24 ¢ and 1.99 ¢).</p>
+      <p>The mix comes from a mixed-integer program (SciPy / HiGHS) with energy, carbon, 24-hour firm-power (5.71 GW) and renewable-balance constraints.</p>
+      <p><b>Robustness flag:</b> the 30% target holds only if the gas fleet averages at least 45.5% efficiency. We assume 60% (all modern combined-cycle).</p>
+    </details>
+    <details>
+      <summary>References</summary>
+      <ol class="refs">
+        <li>KFUPM ME 454 course slides, "Fuels: energy and carbon"; Ashby, <i>Materials and the Environment</i>.</li>
+        <li>Public Investment Fund (2023), Sakaka: 300 MW, 900 GWh/yr.</li>
+        <li>Power Technology, Sakaka Solar PV Park: 405 MWp DC, 6 km².</li>
+        <li>ACWA Power, Sakaka and Sudair PV IPPs.</li>
+        <li>Energy &amp; Utilities (2021), Sudair tariff 1.239 ¢/kWh.</li>
+        <li>MEES (2019), Dumat Al Jandal: ~1.4 TWh/yr, 1.99 ¢/kWh.</li>
+        <li>World Nuclear Association, UAE profile: Barakah ~40 TWh/yr, ~25% of UAE electricity.</li>
+        <li>World Nuclear News (2025), Darlington BWRX-300 costs.</li>
+        <li>EIA / Sargent &amp; Lundy (2024), capital cost characteristics: SMR $8,936/kW.</li>
+        <li>KAPSARC (2025), Liquid Fuel Displacement Program, ~860 kboe/d.</li>
+        <li>Energy-Storage.news (2025), SEC–BYD 12.5 GWh BESS; KSA 48 GWh storage target.</li>
+        <li>MEED (2023–2026), Khor Duwaiheen site; US–KSA nuclear cooperation agreement (Jul 2026).</li>
+        <li>IPCC AR5 Annex III; UNECE (2021) lifecycle assessment of electricity options.</li>
+        <li>NS Energy, NREP 16 GW wind target; Vision 2030 / REPDO renewables target.</li>
+      </ol>
+    </details>
+    <p class="fine">ME Expo 2026 · ME 454 Group 2</p>
+  </div>
+</footer>
+
+</main>
+
+<script src="js/main.js"></script>
+</body>
+</html>
