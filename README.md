@@ -33,17 +33,19 @@ No build step, frameworks or libraries. Open `index.html` in a browser to previe
 
 ## Publish with GitHub Pages (free)
 
-1. Merge this branch into `main` (open a pull request on GitHub and merge it).
-2. On GitHub, open the repository, then go to **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **Deploy from a branch**.
-4. Pick branch **main** and folder **/ (root)**, then click **Save**.
-5. Wait 1–2 minutes. The page shows *"Your site is live at https://abdullahkurdi-1.github.io/ME-Expo-for-ME454/"*.
-6. Open that link on your phone to check it, then print `assets/qr-code.png` (or `.svg`).
+1. On GitHub, open the repository, then go to **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+3. Pick the branch that holds these files and folder **/ (root)**, then click **Save**.
+   Right now that is `claude/admiring-brahmagupta-bntf73` (the repo has no `main` branch yet).
+   If you'd rather use `main`, first rename the branch under **Code → Branches**, then pick `main`.
+4. Wait 1–2 minutes and refresh. The page shows *"Your site is live at https://abdullahkurdi-1.github.io/ME-Expo-for-ME454/"*.
+5. Open that link on your phone to check it, then print `assets/qr-code.png` (or `.svg`).
 
-Any later push to `main` updates the live site within a minute or two; the QR code stays the same.
+The URL does not depend on the branch name, so the QR code works either way.
+Any later push to the published branch updates the live site within a minute or two; the QR code stays the same.
 
 ### Expo-day tips
 
 - Print the QR code at least 4 × 4 cm, with the white border around it. Put a short URL under it as a fallback.
 - Test the scan at the booth on both iPhone and Android before visitors arrive.
-- Expo Wi-Fi is often slow. The site is about 60 KB and needs no downloads apart from the font, so it loads quickly on mobile data too.
+- Expo Wi-Fi is often slow. The site is under 100 KB and needs no downloads apart from the font, so it loads quickly on mobile data too.
