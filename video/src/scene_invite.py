@@ -11,7 +11,7 @@ T0 = 34.6
 URL = 'https://abdullahkurdi-1.github.io/ME-Expo-for-ME454/'
 BX0, BY0, BX1, BY1 = 22, 76, 270, 226        # browser window (logical px)
 _HERO = None
-_QR = None
+_QR = {}
 
 
 def hero():
@@ -26,8 +26,7 @@ def hero():
 
 def qr_image(module=8):
     """Static, high-contrast QR (error correction H) with a 4-module white quiet zone, integer module size."""
-    global _QR
-    if _QR is None:
+    if module not in _QR:
         q = segno.make(URL, error='h', micro=False)
         m = q.matrix
         n = len(m) + 8
@@ -37,8 +36,8 @@ def qr_image(module=8):
             for k, v in enumerate(row):
                 if v:
                     d.rectangle([(k + 4) * module, (r + 4) * module, (k + 5) * module - 1, (r + 5) * module - 1], fill=hx('0F1330'))
-        _QR = im
-    return _QR
+        _QR[module] = im
+    return _QR[module]
 
 
 def invite(t):
