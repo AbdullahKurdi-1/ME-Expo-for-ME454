@@ -13,6 +13,8 @@ html = html.replace('<link rel="stylesheet" href="style.css">', "<style>\n" + in
 scripts = re.findall(r'<script defer src="(js/[^"]+)"></script>', html)
 html = re.sub(r'\s*<script defer src="js/[^"]+"></script>', "", html)
 code = "\n".join("<script>\n" + (here / s).read_text(encoding="utf-8") + "\n</script>" for s in scripts)
+html = re.sub(r'\s*<script defer src="\.\./js/menu\.js"[^>]*></script>', "", html)
+code += "\n<script>\n" + (here.parent / "js" / "menu.js").read_text(encoding="utf-8") + "\n</script>"   # links to the live site
 html = inline(html).replace("</body>", code + "\n</body>")
 out = here / "power-the-kingdom-night-shift.html"
 out.write_text(html, encoding="utf-8")

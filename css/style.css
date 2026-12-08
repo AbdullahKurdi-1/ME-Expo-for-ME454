@@ -61,7 +61,7 @@ em { font-style: normal; color: var(--sun); }
 .stars { position: absolute; inset: 0; opacity: 0; }
 .stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: twinkle 3s ease-in-out infinite; }
 @keyframes twinkle { 50% { opacity: .25; } }
-.hero-top { position: absolute; top: max(18px, env(safe-area-inset-top)); left: 20px; right: 20px; display: flex; justify-content: space-between; z-index: 2; }
+.hero-top { position: absolute; top: max(18px, env(safe-area-inset-top)); left: 20px; right: 72px; align-items: center; min-height: 46px; display: flex; justify-content: space-between; z-index: 2; }
 .hero-text { position: absolute; top: 14vh; left: 20px; right: 20px; z-index: 2; max-width: 680px; margin: 0 auto; }
 .hero h1 { font-size: clamp(44px, 13.5vw, 96px); text-transform: uppercase; }
 .hero h1 span { display: block; }

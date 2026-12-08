@@ -26,6 +26,8 @@ index.html          page content (edit text here)
 css/style.css       design
 BRIEF.md            full design brief to rebuild the site
 js/main.js          animations and interactive data
+js/menu.js          three-line menu (top right) linking the story site and the game
+game/               "Night Shift" game, live at /game/ (see game/README.md)
 assets/qr-code.png  QR code pointing at the live site
 assets/qr-code.svg  same QR code, vector, for printing large
 ```
