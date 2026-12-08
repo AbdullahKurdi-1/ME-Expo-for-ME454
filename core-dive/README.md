@@ -35,8 +35,13 @@ The game does not query Google live, so it works without a network at the expo.
 - `index.html` and `style.css`: the page.
 - `js/data.js`: 19 prompts. Each answer has aliases and an estimated weight; near-misses carry a reason (for example, "Saudi Arabia: not yet!").
 - `js/engine.js`: tiers, reactor layers, answer matching (aliases, plurals, typos, isotope forms such as U235, 235U and uranium-235), and the daily prompt pick.
-- `js/scene.js`: the reactor art (SVG drawn in code), the particle effects and the sound (Web Audio).
+- `js/pixel.js`: the pixel-art renderer and the sound.
+  - The art is drawn in code on one low-resolution canvas and scaled up with crisp pixels.
+  - The reactor is one continuous dive: the neutron moves further down with every answer, and rarer answers move it further.
+  - Each layer has its own animations (gulls, waves, crane, bubbles, coolant flow, control rods, Cherenkov sparkles, fission sparks, and a nucleus splitting).
+  - Every tier has its own creature, and a FISSION answer plays a cutscene: a neutron leaves the plant and splits a U-235 nucleus.
+  - The sound is made with Web Audio.
 - `js/game.js`: the game flow.
 
 To add a prompt, add an entry to `BANK` in `js/data.js` in the form `"Name/alias:weight|..."`.
-Fonts come from `../game/assets` (licences are there).
+Fonts are in `assets/fonts`, each with its SIL Open Font License: Jersey 10, Pixelify Sans and Silkscreen.

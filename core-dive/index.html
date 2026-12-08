@@ -10,25 +10,22 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="world" aria-hidden="true"></div>
-<canvas id="fx" aria-hidden="true"></canvas>
-<div id="neutron" aria-hidden="true"><i></i><b>n</b></div>
-
-<div id="gauge" aria-hidden="true"><div class="track"></div><div class="you"><span>YOU</span></div></div>
+<canvas id="px" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
 
 <header id="hud" hidden>
-  <div class="card left"><small>LAYER</small><b id="hLayer">Plant site</b><em id="hScale">scale 1 km</em></div>
+  <div class="card left pbox"><small>LAYER</small><b id="hLayer">Plant site</b><em id="hScale">scale 1 km</em></div>
   <div class="mid"><div id="pips"></div><small id="hRound">PROMPT 1 OF 7</small></div>
-  <div class="card right"><small>SCORE</small><b id="hScore">0</b></div>
-  <button id="mute" class="ico" type="button" aria-label="Sound on" aria-pressed="false">🔊</button>
+  <div class="card right pbox"><small>SCORE</small><b id="hScore">0</b></div>
+  <button id="mute" class="ico" type="button" aria-label="Sound on" aria-pressed="false"><span class="spk"></span></button>
 </header>
 
 <main id="stage">
   <!-- Title -->
   <section id="title" class="screen">
     <p class="kicker">ME 454 · NUCLEAR TRIVIA</p>
-    <h1><span>CORE</span><span>DIVE</span></h1>
-    <p class="tag">From the containment wall to the uranium nucleus.<br><strong>Rarer answers dive deeper.</strong></p>
+    <h1><span>CORE</span> <span>DIVE</span></h1>
+    <p class="tag">from the containment wall to the uranium nucleus<br><strong>rarer answers dive deeper</strong></p>
     <button id="bDaily" class="btn big" type="button">▼ START TODAY'S CORE</button>
     <div class="row">
       <button id="bFree" class="btn ghost" type="button">∞ FREE DIVE</button>
@@ -39,16 +36,17 @@
 
   <!-- A prompt -->
   <section id="play" class="screen" hidden>
-    <div class="prompt">
+    <div class="prompt pbox">
       <small id="pNum">PROMPT 1 OF 7</small>
       <h2 id="pQ">Name a radioactive element.</h2>
       <p class="sub">▼ rarer answers dive deeper <span id="pTag"></span></p>
     </div>
     <form id="form" autocomplete="off">
-      <div class="timer"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle id="tRing" cx="22" cy="22" r="19"/></svg><b id="tNum">25</b></div>
+      <div class="timer"><b id="tNum">25</b></div>
       <input id="ans" type="text" placeholder="type one answer…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="60" aria-label="Your answer">
       <button id="go" class="btn" type="submit">DIVE</button>
     </form>
+    <div class="tbar" aria-hidden="true"><i id="tBar"></i></div>
     <p id="msg" class="msg" role="status" aria-live="polite"></p>
   </section>
 
@@ -68,7 +66,7 @@
 
   <!-- End of the dive -->
   <section id="end" class="screen" hidden>
-    <div class="endcard">
+    <div class="endcard pbox">
       <p class="kicker">DIVE COMPLETE</p>
       <h2 id="eRank">Core physicist</h2>
       <p id="eSum" class="esum"></p>
@@ -87,7 +85,7 @@
 
 <!-- How to play -->
 <div id="how" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="howT">
-  <div class="mcard">
+  <div class="mcard pbox">
     <h2 id="howT">How Core Dive works</h2>
     <ol class="steps">
       <li>You are a neutron outside a nuclear power plant. Each prompt asks you to <b>name one thing</b>, like “a radioactive element”.</li>
@@ -103,7 +101,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
-<script src="js/scene.js"></script>
+<script src="js/pixel.js"></script>
 <script src="js/game.js"></script>
 <script defer src="../js/menu.js" data-home="../" data-game="../game/" data-dive="./" data-current="dive"></script>
 </body>
