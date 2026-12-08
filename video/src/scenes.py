@@ -149,8 +149,16 @@ def _blocks(img_a, img_b, p, bs=32):
 TRANS = 0.5
 
 
-def frame_at(t):
-    """Final 1920x1080 frame, with a pixel-block dissolve into each new scene."""
+def frame_at(t, captions=True):
+    """Final 1920x1080 frame (pixel-block dissolve into each new scene), captions burned in."""
+    img = _frame(t)
+    if captions:
+        import captions as CAP
+        CAP.draw(img, t)
+    return img
+
+
+def _frame(t):
     names = [n for n, a, b in TL.SCENES]
     name, _, local = TL.scene_at(t)
     i = names.index(name)
