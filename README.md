@@ -24,6 +24,7 @@ It covers the future of nuclear power in Saudi Arabia, comparing today's oil-and
 ```
 index.html          page content (edit text here)
 css/style.css       design
+BRIEF.md            full design brief to rebuild the site
 js/main.js          animations and interactive data
 assets/qr-code.png  QR code pointing at the live site
 assets/qr-code.svg  same QR code, vector, for printing large
