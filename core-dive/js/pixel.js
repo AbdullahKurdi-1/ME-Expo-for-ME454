@@ -396,7 +396,6 @@ const SCENE = (() => {
   }
 
   // ---------- the depth ruler on the right ----------
-  const NAMES = ["SITE", "CONTAINMENT", "STEAM GEN", "VESSEL", "CORE", "FUEL ROD", "PELLET", "NUCLEUS"];
   // A gauge of the whole reactor: SITE at the top, NUCLEUS at the bottom. The YOU marker slides down as you dive.
   function drawRuler(t) {
     const x = W - 6, y0 = Math.round((innerWidth <= 600 ? 124 : 96) / PX), y1 = H - 8;
@@ -404,12 +403,6 @@ const SCENE = (() => {
     const you = at(S.depth);
     R(ctx, x, y0, 1, y1 - y0, "rgba(255,255,255,.28)");
     R(ctx, x - 1, y0, 3, you - y0, "#3cc8ff");
-    for (let k = 0; k <= 20; k++) { const y = Math.round(y0 + (k / 20) * (y1 - y0)); R(ctx, x - 2, y, 2, 1, "rgba(255,255,255,.4)"); }
-    TOP.forEach((ty, i) => {
-      const y = i ? at(ty) : y0, past = S.depth >= ty;
-      R(ctx, x - 6, y, 6, 1, past ? "#3cc8ff" : "#ffffffaa");
-      if (Math.abs(y - you) > 7) text(ctx, NAMES[i], x - 9, y - 4, past ? "rgba(166,240,255,.9)" : "rgba(255,255,255,.6)", "right");
-    });
     ctx.globalAlpha = 0.35 + 0.25 * Math.sin(t * 5); disc(ctx, x, you, 4, "#3cc8ff"); ctx.globalAlpha = 1;
     R(ctx, x - 2, you - 2, 5, 5, "#ffffff"); R(ctx, x - 1, you - 1, 3, 3, "#3cc8ff");
     ctx.font = "8px Silkscreen, monospace"; const w = Math.ceil(ctx.measureText("YOU").width) + 5;
