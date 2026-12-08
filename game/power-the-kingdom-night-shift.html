@@ -934,13 +934,13 @@ const DAY = (() => {
 </script>
 <script>
 /* Shared site menu: a three-line button (top right) that opens a panel linking the story site and the game.
-   Usage: <script src="js/menu.js" data-home="./" data-game="game/" data-current="story" defer></script>
+   Usage: <script src="js/menu.js" data-home="./" data-game="game/" data-dive="core-dive/" data-current="story" defer></script>
    Without data attributes (e.g. inside the offline game file) it links to the live site. */
 (() => {
   const me = document.currentScript || {};
   const ds = me.dataset || {};
   const LIVE = "https://abdullahkurdi-1.github.io/ME-Expo-for-ME454/";
-  const home = ds.home || LIVE, game = ds.game || LIVE + "game/", current = ds.current || "game";
+  const home = ds.home || LIVE, game = ds.game || LIVE + "game/", dive = ds.dive || LIVE + "core-dive/", current = ds.current || "game";
 
   const css = `
   .sm-btn{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:1000;width:46px;height:46px;
@@ -963,6 +963,11 @@ const DAY = (() => {
   .sm-game .sm-art{background:#0f1330 repeating-linear-gradient(90deg,transparent 0 23px,#a3abd014 23px 24px),#0f1330}
   .sm-game .sm-art::before{content:"";position:absolute;left:14px;right:14px;bottom:14px;height:44px;
     background:linear-gradient(90deg,#8f86ff 0 46%,#ff8f3c 46% 70%,#3cc8ff 70% 82%,#b9c3ef 82%);clip-path:polygon(0 60%,15% 30%,35% 10%,55% 5%,75% 25%,90% 45%,100% 55%,100% 100%,0 100%)}
+  .sm-dive .sm-art{background:radial-gradient(circle at 50% 120%,#7fe6ff 0,#2f7dff 30%,#0b1030 62%),#0b1030}
+  .sm-dive .sm-art::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#ffd0c8,#ff5b6e 55%,#8a1730);box-shadow:-12px 6px 0 -4px #9fb2e0,12px -4px 0 -3px #9fb2e0,0 0 24px #ffc93c88}
+  .sm-dive .sm-art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 22px,#ffffff10 22px 24px)}
+  .sm-dive b{color:#ff8f3c}
   .sm-body{padding:12px 14px 14px}
   .sm-body b{display:block;font-size:20px;font-weight:900;letter-spacing:-.02em}
   .sm-body span{display:block;color:#a3abd0;font-size:14px;margin-top:2px}
@@ -989,6 +994,7 @@ const DAY = (() => {
       '<div class="sm-head"><span>ME 454 · GROUP 2</span><button class="sm-close" type="button" aria-label="Close menu">×</button></div>' +
       tile("story", home, "The Sun Sets. The Grid Can't.", "Our interactive story: the problem, the plan and the night test.") +
       tile("game", game, "Night Shift: the game", "Build Saudi Arabia's clean grid and keep the lights on after sunset.") +
+      tile("dive", dive, "Core Dive: nuclear trivia", "Rare answers take you deeper, from the containment wall to the uranium nucleus.") +
       '<p class="sm-foot">ME EXPO 2026</p></nav>';
     document.body.append(root);
     const btn = root.querySelector(".sm-btn"), panel = root.querySelector(".sm-panel");

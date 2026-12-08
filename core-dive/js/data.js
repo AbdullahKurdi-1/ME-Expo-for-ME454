@@ -1,0 +1,141 @@
+"use strict";
+// Core Dive answer bank.
+// Each answer is "Display name/alias/alias:weight". Weight = our estimate of how often people give that answer
+// (based on how common the term is in searches and everyday talk). Popularity % = weight / total weight of the prompt.
+// near: answers we recognise but don't accept, with the reason. note: a short fact shown when that answer is given.
+const BANK = [
+  {
+    q: "Name a radioactive element.", tag: "Elements",
+    fact: "Every element heavier than bismuth is radioactive. Technetium and promethium are the only lighter elements with no stable isotopes.",
+    a: "Uranium/U:40|Plutonium/Pu:18|Radium/Ra:10|Thorium/Th:6|Polonium/Po:5|Radon/Rn:5|Caesium/Cesium/Cs:2|Cobalt/Co:1.5|Americium/Am:1.5|Strontium/Sr:1|Iodine/I:1|Tritium:0.8|Neptunium/Np:0.6|Technetium/Tc:0.6|Francium/Fr:0.5|Carbon/C:0.5|Promethium/Pm:0.4|Curium/Cm:0.4|Californium/Cf:0.4|Astatine/At:0.4|Potassium/K:0.3|Actinium/Ac:0.3|Einsteinium/Es:0.3|Protactinium/Pa:0.2|Berkelium/Bk:0.15|Fermium/Fm:0.15|Mendelevium/Md:0.1|Nobelium/No:0.1|Lawrencium/Lr:0.08|Rutherfordium/Rf:0.05|Dubnium/Db:0.05|Seaborgium/Sg:0.05|Bohrium/Bh:0.05|Hassium/Hs:0.05|Meitnerium/Mt:0.05|Darmstadtium/Ds:0.05|Roentgenium/Rg:0.05|Copernicium/Cn:0.05|Nihonium/Nh:0.05|Flerovium/Fl:0.05|Moscovium/Mc:0.05|Livermorium/Lv:0.05|Tennessine/Ts:0.05|Oganesson/Og:0.05|Bismuth/Bi:0.1",
+    note: { Caesium: "Accepted for caesium-137, a fission product. Natural caesium-133 is stable.", Carbon: "Accepted for carbon-14, used to date ancient objects.", Potassium: "Potassium-40 makes bananas (and you) slightly radioactive.", Bismuth: "Bismuth-209 decays with a half-life about a billion times the age of the universe.", Tritium: "Tritium is hydrogen-3, made in reactors and used in exit signs." },
+    near: { "Kryptonite": "That one only exists in comics.", "Lead": "Lead is stable. It is the end point of uranium and thorium decay chains." },
+  },
+  {
+    q: "Name a country with nuclear power plants (running or being built).", tag: "World",
+    fact: "About 30 countries generate nuclear power. The UAE's Barakah plant uses four APR1400 units, the same design in our plan.",
+    a: "United States/USA/US/America/United States of America:30|France:20|Japan:8|China:8|Russia:7|South Korea/Korea:4|United Kingdom/UK/Britain/England:4|Canada:3|India:2.5|Ukraine:2.5|Sweden:1.5|United Arab Emirates/UAE/Emirates:1.2|Spain:1.2|Iran:1|Finland:1|Pakistan:0.8|Belgium:0.8|Switzerland:0.8|Czech Republic/Czechia:0.6|Brazil:0.6|South Africa:0.6|Taiwan:0.6|Turkey/Turkiye:0.6|Egypt:0.5|Argentina:0.4|Mexico:0.4|Hungary:0.4|Netherlands/Holland:0.4|Bangladesh:0.3|Slovakia:0.3|Bulgaria:0.3|Romania:0.3|Belarus:0.2|Slovenia:0.2|Armenia:0.15",
+    note: { "United Arab Emirates": "Barakah, the Arab world's first nuclear plant, runs four APR1400s.", Egypt: "Egypt is building El Dabaa on the Mediterranean coast.", Armenia: "Armenia's Metsamor plant supplies a large share of its electricity." },
+    near: { "Saudi Arabia/KSA/Saudi": "Not yet! That's what our project proposes: two APR1400 units at Khor Duwaiheen.", "Germany": "Germany shut its last three reactors in April 2023.", "Italy": "Italy closed its plants after a 1987 referendum.", "Poland": "Poland plans its first plant but hasn't finished building one.", "Kazakhstan": "Kazakhstan voted for nuclear power in 2024; construction is still ahead.", "Australia": "Australia has a research reactor but bans nuclear power plants." },
+  },
+  {
+    q: "Name a material used inside a nuclear reactor.", tag: "Materials",
+    fact: "Fuel cladding is usually a zirconium alloy, because zirconium barely absorbs the neutrons that keep the chain reaction going.",
+    a: "Uranium:30|Steel:10|Water:8|Concrete:6|Graphite:6|Zirconium:4|Stainless steel:3|Uranium dioxide/UO2/Uranium oxide:3|Heavy water/D2O:3|Plutonium:3|Lead:3|Boron:2.5|Cadmium:2|Zircaloy/Zirconium alloy:2|Thorium:1|Sodium:1|Helium:0.8|Hafnium:0.8|Beryllium:0.7|MOX/Mixed oxide:0.6|Boric acid:0.6|Boron carbide/B4C:0.5|Inconel/Alloy 690/Nickel alloy:0.4|Carbon dioxide/CO2:0.4|Molten salt:0.4|Silver indium cadmium/Ag-In-Cd:0.3|Gadolinium:0.3|Lithium:0.3|Silicon carbide/SiC:0.25|ZIRLO:0.15|Magnox:0.15|Low-alloy steel/SA-508:0.15|Lithium hydroxide:0.1",
+    note: { Hafnium: "Hafnium soaks up neutrons, so it's used in control rods and must be removed from cladding zirconium.", Gadolinium: "Gadolinium is a 'burnable poison' mixed into some fuel pellets.", "Boric acid": "PWRs dissolve boric acid in the coolant to fine-tune the reaction.", "Inconel": "Our plan's APR1400 uses Alloy 690 for its steam generator tubes.", "Lithium hydroxide": "Added to PWR coolant to control its chemistry and limit corrosion." },
+    near: { "Gold": "Too soft and too precious; it isn't a reactor material.", "Kryptonite": "Fictional, sadly." },
+  },
+  {
+    q: "Name a type of nuclear reactor.", tag: "Engineering",
+    fact: "Most of the world's reactors are pressurized water reactors (PWRs). The APR1400 in our plan is a PWR.",
+    a: "Pressurized water reactor/PWR/Pressurised water reactor:30|Boiling water reactor/BWR:18|CANDU:6|Fast breeder/Breeder reactor/Fast breeder reactor:6|Small modular reactor/SMR:6|Molten salt reactor/MSR/Molten salt:5|RBMK:4|APR1400/APR-1400:3|Thorium reactor:3|AP1000:2|EPR/European pressurized reactor:1.5|VVER:1.5|High temperature gas reactor/HTGR/HTR:1|Pebble bed reactor/Pebble bed:1|Sodium cooled fast reactor/SFR:1|Pressurized heavy water reactor/PHWR:1|Advanced gas-cooled reactor/AGR:0.8|Magnox:0.6|NuScale:0.6|ABWR:0.5|Research reactor:0.5|Lead cooled fast reactor/LFR:0.4|Hualong One/HPR1000:0.3|Microreactor:0.3|TRIGA:0.2|BWRX-300:0.2|Natrium:0.2|Gas cooled fast reactor/GFR:0.2|Supercritical water reactor/SCWR:0.2|Xe-100:0.1|Aqueous homogeneous reactor:0.05",
+    note: { RBMK: "The design used at Chernobyl, graphite-moderated and water-cooled.", CANDU: "Canada's design runs on natural uranium, using heavy water as moderator.", "Small modular reactor": "Our plan includes one SMR at NEOM.", "APR1400": "Korea's 1,400 MW design, chosen for our plan and running at Barakah." },
+    near: { "Fusion/Fusion reactor/Tokamak/ITER": "That's fusion, which joins light nuclei. Power reactors today use fission.", "Arc reactor": "Only in Iron Man's chest." },
+  },
+  {
+    q: "Name a nuclear power plant.", tag: "World",
+    fact: "Barakah in the UAE uses four Korean APR1400 units. Zaporizhzhia in Ukraine is Europe's largest nuclear plant.",
+    a: "Chernobyl:35|Fukushima/Fukushima Daiichi:25|Three Mile Island/TMI:10|Zaporizhzhia/Zaporizhia:4|Barakah:2|Hinkley Point:1|Vogtle:1|Palo Verde:1|Diablo Canyon:1|Bushehr:1|Sellafield:0.6|Bruce:0.6|Olkiluoto:0.6|Flamanville:0.6|Kashiwazaki-Kariwa/Kashiwazaki:0.5|Sizewell:0.5|Indian Point:0.5|Kori/Shin Kori:0.4|Taishan:0.4|San Onofre:0.4|Akkuyu:0.4|Obninsk:0.3|Darlington:0.3|Pickering:0.3|Koeberg:0.3|Kudankulam:0.3|Gravelines:0.3|El Dabaa/Dabaa:0.3|Tokai:0.3|Calder Hall:0.2|Shippingport:0.2|Onagawa:0.2|Rooppur:0.2|Paks:0.2|Tihange:0.2|Doel:0.2|Cattenom:0.2|Kursk:0.2|Leningrad:0.2|Calvert Cliffs:0.2|Saeul/Shin Kori 3:0.1|Hanul:0.1|Temelin:0.1|Dukovany:0.1|Kozloduy:0.1|Angra:0.1|Atucha:0.1|Laguna Verde:0.1|Chashma:0.1|Tarapur:0.1|Leibstadt:0.1|Wylfa:0.1|Ringhals:0.1|Forsmark:0.1|Novovoronezh:0.1|Embalse:0.05|Metsamor:0.05|Krsko:0.05|Mochovce:0.05|Cernavoda:0.05",
+    note: { Obninsk: "Obninsk in Russia was the first plant to feed a power grid, in 1954.", "Calder Hall": "Opened in 1956 in England as the first commercial-scale nuclear plant.", Shippingport: "The first full-scale US nuclear power plant, 1957.", "Kashiwazaki-Kariwa": "One of the largest nuclear plants in the world by capacity." },
+    near: { "Khor Duwaiheen": "That's our proposed site! It doesn't exist yet.", "Springfield": "Homer's plant is fictional." },
+  },
+  {
+    q: "Name a subatomic particle.", tag: "Physics",
+    fact: "Neutrons carry the chain reaction: each uranium-235 fission releases about two or three of them.",
+    a: "Proton:30|Neutron:25|Electron:25|Quark:5|Neutrino:3|Photon:3|Positron:2|Muon:1|Higgs boson/Higgs/Boson:1|Gluon:0.6|Alpha particle/Alpha:0.4|Meson:0.3|Pion:0.3|Tau/Tauon:0.2|Antiproton:0.2|Baryon:0.2|Hadron:0.2|Lepton:0.2|Antineutron:0.1|Kaon:0.1|W boson:0.1|Z boson:0.1|Fermion:0.1|Up quark:0.1|Down quark:0.1|Strange quark:0.08|Charm quark:0.08|Top quark:0.08|Bottom quark:0.08|Antimuon:0.05|Deuteron:0.05|Triton:0.05",
+    note: { Neutrino: "Trillions of neutrinos from the Sun pass through you every second.", Positron: "The electron's antimatter twin, used in PET medical scans." },
+    near: { "Atom": "An atom is made of subatomic particles, so it's one level too big.", "Graviton": "Predicted, but no one has detected one yet.", "Molecule": "Far too big: molecules are groups of atoms." },
+  },
+  {
+    q: "Name a unit for measuring radiation or radioactivity.", tag: "Physics",
+    fact: "The sievert measures a dose's effect on the body. A typical person receives about 2 to 3 millisieverts a year from natural sources.",
+    a: "Sievert/Sv:20|Becquerel/Bq:12|Gray/Gy:10|Rem:8|Curie/Ci:8|Rad:6|Roentgen/Rontgen/R:6|Millisievert/mSv:4|Microsievert/uSv:2|Counts per minute/CPM/Counts:2|Banana equivalent dose/Banana:1|Electronvolt/eV/MeV:1|Coulomb per kilogram/C/kg:0.5|Disintegrations per minute/DPM:0.3|Rutherford/Rd:0.2|Gray per hour:0.2|Sievert per hour:0.2",
+    note: { "Banana equivalent dose": "A real informal unit: eating one banana gives a tiny dose, about 0.1 microsievert.", Rutherford: "An old unit: one million decays per second.", Curie: "Named after Marie and Pierre Curie." },
+    near: { "Half-life/Half life": "That's a time, not a measure of dose or activity.", "Geiger/Geiger counter": "That's the instrument, not the unit." },
+  },
+  {
+    q: "Name a source of energy.", tag: "Energy",
+    fact: "In our scenario, clean sources give Saudi Arabia 25% of its electricity, replacing oil first.",
+    a: "Solar/Sun/Sunlight:25|Wind:18|Nuclear/Nuclear power/Fission:12|Oil/Petroleum/Crude oil:8|Coal:7|Natural gas/Gas:7|Hydro/Hydropower/Hydroelectric/Water:6|Geothermal:4|Biomass:3|Tidal:2|Hydrogen:2|Fusion:1|Wave/Waves:1|Biofuel:1|Diesel:0.6|Uranium:0.6|Wood:0.6|Solar thermal/Concentrated solar/CSP:0.4|Methane:0.3|Biogas:0.3|Ethanol:0.3|Waste/Garbage/Waste to energy:0.3|Shale:0.2|Propane:0.2|Thorium:0.2|Peat:0.15|Kerosene:0.1|Ocean thermal/OTEC:0.1|Animal power/Horses:0.1|Salinity gradient/Osmotic:0.05|Human power/Muscle:0.05",
+    note: { "Ocean thermal": "OTEC uses the temperature gap between warm surface water and cold deep water.", "Salinity gradient": "Energy from mixing fresh and salt water, being tested at river mouths." },
+    near: { "Battery/Batteries/Storage": "Batteries store energy; they don't produce it.", "Electricity": "Electricity carries energy; it has to come from a source." },
+  },
+  {
+    q: "Name a city in Saudi Arabia.", tag: "KSA",
+    fact: "Our plan sites two APR1400 units at Khor Duwaiheen on the Gulf coast and a small reactor at NEOM.",
+    a: "Riyadh:35|Jeddah/Jiddah:25|Mecca/Makkah:12|Medina/Madinah:8|Dammam:6|Khobar/Al Khobar:2|Taif:2|Tabuk:1.5|Abha:1.5|Dhahran:1|NEOM:1|Jubail:1|Yanbu:0.8|AlUla/Al Ula:0.6|Hail:0.6|Buraydah/Buraidah:0.5|Jazan/Jizan:0.5|Najran:0.5|Hofuf/Al Hofuf/Al Ahsa/Al-Hasa:0.5|Khamis Mushait:0.3|Qatif:0.3|Diriyah:0.3|Al Kharj:0.2|Al Baha:0.2|The Line:0.2|Sakaka:0.15|Arar:0.15|Unaizah:0.15|Hafar Al-Batin:0.15|Ras Tanura:0.15|Rabigh:0.15|Bisha:0.1|King Abdullah Economic City/KAEC:0.1|Al Jouf/Al Jawf:0.1|Dawadmi:0.08|Khafji:0.08|Duba:0.05|Umluj:0.05|Al Wajh:0.05|Turaif:0.05|Zulfi:0.05|Majmaah:0.05|Tayma:0.05|Al Qunfudhah:0.05|Dumat Al Jandal:0.03|Shaqra:0.03|Afif:0.03|Sharurah:0.03|Badr:0.03",
+    note: { Dawadmi: "A storage site in our plan.", "Dumat Al Jandal": "Home to Saudi Arabia's first big wind farm.", Rabigh: "A storage site in our plan, on the Red Sea coast.", "Al Jouf": "Wind and solar country in our plan." },
+    near: { "Dubai/Abu Dhabi/Doha/Manama/Kuwait": "Close, but that's in a neighbouring country." },
+  },
+  {
+    q: "Name a scientist linked to nuclear physics.", tag: "History",
+    fact: "Lise Meitner and Otto Frisch explained fission in early 1939, weeks after Hahn and Strassmann's experiment. Fermi's team built the first reactor in 1942.",
+    a: "Einstein/Albert Einstein:30|Oppenheimer/Robert Oppenheimer:18|Marie Curie/Curie:15|Fermi/Enrico Fermi:6|Rutherford/Ernest Rutherford:6|Bohr/Niels Bohr:5|Pierre Curie:2|Becquerel/Henri Becquerel:2|Chadwick/James Chadwick:1.5|Meitner/Lise Meitner:1.5|Heisenberg/Werner Heisenberg:1.5|Hahn/Otto Hahn:1|Teller/Edward Teller:1|Feynman/Richard Feynman:1|Planck/Max Planck:1|Szilard/Leo Szilard:0.6|Schrodinger/Erwin Schrodinger:0.6|Thomson/J J Thomson:0.6|Rontgen/Roentgen/Wilhelm Rontgen:0.4|Dirac/Paul Dirac:0.4|Seaborg/Glenn Seaborg:0.3|Lawrence/Ernest Lawrence:0.3|Pauli/Wolfgang Pauli:0.3|Irene Joliot-Curie/Joliot-Curie/Frederic Joliot-Curie:0.3|Bethe/Hans Bethe:0.2|Sakharov/Andrei Sakharov:0.2|Abdus Salam/Salam:0.2|Von Neumann/John von Neumann:0.2|Chien-Shiung Wu/Wu:0.2|Cockcroft/John Cockcroft:0.2|Kurchatov/Igor Kurchatov:0.15|Frisch/Otto Frisch:0.15|Compton/Arthur Compton:0.15|Soddy/Frederick Soddy:0.15|Goeppert Mayer/Maria Goeppert Mayer:0.15|Bhabha/Homi Bhabha:0.15|Rickover/Hyman Rickover:0.15|Strassmann/Fritz Strassmann:0.1|Walton/Ernest Walton:0.1|Yukawa/Hideki Yukawa:0.1|Gamow/George Gamow:0.1|Wigner/Eugene Wigner:0.1|Alvin Weinberg/Weinberg:0.1|Hevesy/George de Hevesy:0.05",
+    note: { "Chien-Shiung Wu": "Wu's 1956 experiment showed nature can tell left from right in beta decay.", Rickover: "Rickover led the US nuclear navy and the Shippingport plant.", "Alvin Weinberg": "Weinberg championed the PWR and the molten-salt reactor.", "Abdus Salam": "A Nobel laureate in physics for unifying two of nature's forces." },
+    near: { "Newton/Isaac Newton": "A giant of physics, but he lived two centuries before the atom's nucleus was found.", "Tesla/Nikola Tesla": "An electricity pioneer, but not a nuclear physicist." },
+  },
+  {
+    q: "Name a type of radiation.", tag: "Physics",
+    fact: "Alpha is stopped by paper, beta by a few millimetres of aluminium, and gamma needs lead or thick concrete.",
+    a: "Gamma/Gamma rays:25|Alpha:20|Beta:18|X-ray/X-rays/Xray:10|Ultraviolet/UV:6|Neutron/Neutrons:4|Infrared/IR:3|Microwave/Microwaves:2|Cosmic rays/Cosmic:1.5|Radio waves/Radio:1.5|Visible light/Light:1|Ionizing/Ionising:1|Electromagnetic/EM:0.6|Non-ionizing/Non-ionising:0.5|Cherenkov/Cerenkov:0.5|Background radiation/Background:0.4|Thermal radiation/Heat:0.4|Positron:0.4|Proton:0.3|Bremsstrahlung:0.2|Hawking radiation/Hawking:0.2|Synchrotron:0.15|Terahertz:0.1|Heavy ion:0.1",
+    note: { Cherenkov: "The blue glow in reactor pools: particles moving faster than light travels in water.", Bremsstrahlung: "'Braking radiation', given off when electrons slow down near nuclei.", "Hawking radiation": "Predicted to leak from black holes. Not yet observed." },
+    near: { "Wifi/5G/Phone": "Those use radio waves. Try naming the radiation itself." },
+  },
+  {
+    q: "Name something used to cool a nuclear reactor.", tag: "Engineering",
+    fact: "Clementine, an early US fast reactor built in 1946, was cooled by liquid mercury.",
+    a: "Water/Light water:50|Heavy water/D2O:6|Sodium/Liquid sodium:5|Helium:5|Molten salt:3|Seawater/Sea water/Sea:3|Carbon dioxide/CO2:3|Air:2|Lead/Liquid lead:1.5|Liquid metal:1|Boiling water:1|Steam:0.5|Lead-bismuth/Lead bismuth:0.4|FLiBe:0.2|Mercury:0.2|NaK/Sodium potassium:0.15|Organic coolant/Terphenyl:0.05",
+    note: { Seawater: "Our APR1400s would use Gulf seawater in the condensers, not cooling towers.", Mercury: "Yes: Clementine (1946) used liquid mercury.", FLiBe: "A molten salt of lithium and beryllium fluorides." },
+    near: { "Ice": "Ice can't flow through a core. Reactors need a moving coolant.", "Liquid nitrogen/Nitrogen": "Far too cold and too costly for a power reactor's coolant." },
+  },
+  {
+    q: "Name a part of a nuclear power plant.", tag: "Engineering",
+    fact: "In the APR1400, a thick prestressed-concrete containment with a steel liner surrounds the reactor.",
+    a: "Reactor:25|Cooling tower/Cooling towers:15|Turbine:10|Control rods/Control rod:8|Fuel rods/Fuel rod:5|Containment/Containment building:5|Steam generator:5|Core/Reactor core:3|Generator:3|Pressurizer/Pressuriser:2|Condenser:2|Pressure vessel/Reactor pressure vessel/RPV:2|Control room:2|Coolant pump/Reactor coolant pump:1.5|Spent fuel pool/Fuel pool:1|Moderator:1|Transformer:1|Fuel assembly:0.8|Heat exchanger:0.6|Shielding/Shield:0.6|Emergency diesel generator/Diesel generator:0.5|Feedwater pump:0.5|Dome:0.5|Emergency core cooling/ECCS:0.3|Reflector:0.3|Relief valve:0.3|Switchyard:0.3|Biological shield:0.2|Accumulator:0.2|Refueling machine/Refuelling machine:0.2|Dry cask/Cask:0.2|Intake:0.2|Polar crane:0.1|Steam dryer:0.1|Recirculation pump:0.1|Hot leg:0.1|Cold leg:0.1|Core catcher:0.1",
+    note: { "Cooling tower": "The white plume is water vapour, not smoke.", Pressurizer: "Keeps PWR water pressurised so it doesn't boil.", "Core catcher": "A newer safety feature that catches molten core in a severe accident.", "Polar crane": "A round crane that runs along the top of the containment." },
+    near: { "Smokestack/Chimney": "Nuclear plants burn nothing, so there's no smoke. The plume is steam from cooling towers." },
+  },
+  {
+    q: "Name an isotope.", tag: "Physics", iso: true,
+    fact: "Only 0.7% of natural uranium is uranium-235. Reactor fuel is enriched to about 3 to 5%.",
+    a: "U-235:30|C-14:15|U-238:10|Pu-239:8|H-2/Deuterium:4|H-3/Tritium:4|Co-60:3|I-131:3|Cs-137:3|Sr-90:1.5|C-12:1.5|Th-232:1|U-233:0.8|He-3:0.8|K-40:0.8|Rn-222:0.6|Am-241:0.6|Tc-99m/Tc-99:0.6|Po-210:0.6|Ra-226:0.6|H-1/Protium:0.5|Pu-240:0.5|Xe-135:0.4|F-18:0.4|He-4:0.4|B-10:0.3|O-18:0.3|Krypton-85/Kr-85:0.2|Li-6:0.2|C-13:0.2|N-14:0.2|O-16:0.2|Fe-56:0.2|Pu-238:0.2|Cf-252:0.2|N-16:0.15|U-234:0.15|I-129:0.1|Np-237:0.1|Pb-206:0.1|Pb-208:0.1|Li-7:0.1|Sm-149:0.1|Pu-241:0.1|Cm-244:0.05|N-15:0.05|Gd-157:0.05",
+    note: { "Xe-135": "A strong neutron absorber that builds up after a reactor slows down, so operators must plan for it.", "N-16": "Made when fast neutrons hit oxygen in PWR coolant; half-life about 7 seconds.", "Pu-238": "Powers space probes like Voyager and the Mars rovers.", "Tc-99m": "The most used medical isotope in the world." },
+    near: { "Uranium/Carbon/Plutonium": "Add the mass number, like uranium-235." },
+  },
+  {
+    q: "Name a nuclear accident or incident.", tag: "History",
+    fact: "Chernobyl (1986) and Fukushima (2011) are the only accidents rated 7, the top of the international INES scale.",
+    a: "Chernobyl:40|Fukushima:30|Three Mile Island/TMI:15|Windscale:2|Kyshtym/Mayak:1.2|Goiania/Goiânia:0.6|SL-1:0.6|Tokaimura/Tokai:0.5|Chalk River:0.3|Castle Bravo:0.2|K-19:0.2|Fermi 1/Enrico Fermi 1:0.2|Palomares:0.1|Church Rock:0.1|Lucens:0.1|Saint-Laurent:0.1|Davis-Besse:0.1|Mihama:0.1|Thule:0.05|Kramatorsk:0.05",
+    note: { Goiania: "In 1987 a discarded hospital source of caesium-137 was opened by scrap collectors in Brazil.", "SL-1": "A 1961 US military reactor accident caused by pulling one control rod too far.", Windscale: "A 1957 fire in a British graphite reactor.", Kyshtym: "A 1957 waste tank explosion at the Soviet Mayak site." },
+    near: { "Hiroshima/Nagasaki": "Those were wartime bombings, not accidents." },
+  },
+  {
+    q: "Name a property engineers want in reactor materials.", tag: "Materials",
+    fact: "Neutrons knock atoms out of place. Over decades this can make vessel steel brittle, so test samples sealed inside each vessel are checked over its life.",
+    a: "Radiation resistance/Radiation resistant/Radiation tolerance:15|Corrosion resistance/Corrosion resistant/Corrosion:15|High melting point/Melting point:10|Strength/Strong/High strength:10|Low neutron absorption/Low cross section/Neutron transparency:8|Thermal conductivity/Conductivity:6|Heat resistance/Heat resistant:5|Toughness/Tough:4|Ductility/Ductile:4|Creep resistance/Creep:4|Durability/Durable:3|Fatigue resistance/Fatigue:2|Low thermal expansion/Thermal expansion:1.5|Swelling resistance/Low swelling:1|High density/Density/Dense:1|Weldability:1|Hardness/Hard:1|Oxidation resistance:1|Embrittlement resistance/Resistance to embrittlement:1|Low activation:0.6|Stability/Stable:0.5|Low cost/Cheap/Cost:0.5|Purity/Pure:0.3|Hydriding resistance/Hydrogen resistance:0.3|Neutron absorption:0.3",
+    note: { "Low neutron absorption": "That's why fuel cladding is zirconium: it lets neutrons through.", "Neutron absorption": "The opposite need: control rods want materials that absorb neutrons strongly, like boron and hafnium.", "Low activation": "Materials that become less radioactive under neutrons make decommissioning easier.", "Hydriding resistance": "Zirconium can absorb hydrogen and become brittle, so alloys are tuned to resist it." },
+    near: { "Colour/Color/Shiny": "Looks don't matter inside a reactor." },
+  },
+  {
+    q: "Name a material that blocks radiation.", tag: "Materials",
+    fact: "Water is an excellent shield: spent fuel pools keep several metres of water above the fuel, so workers can stand at the edge.",
+    a: "Lead:45|Concrete:20|Water:8|Steel:5|Paper:3|Aluminium/Aluminum:3|Tungsten:2.5|Boron:2|Depleted uranium/DU:1|Polyethylene/Plastic:1|Iron:1|Cadmium:0.8|Soil/Earth/Dirt:0.8|Lead glass:0.6|Skin:0.5|Barium/Barite/Barite concrete:0.4|Borated polyethylene:0.4|Paraffin/Wax:0.4|Rock/Stone:0.4|Bismuth:0.3|Heavy concrete:0.3|Sand:0.3|Wood:0.3|Clothing/Clothes:0.2|Lithium hydride:0.1|Gadolinium:0.1",
+    note: { Paper: "True for alpha particles: a sheet of paper stops them.", Skin: "Your outer skin layer stops alpha particles, which is why alpha sources are dangerous mainly if swallowed or inhaled.", Polyethylene: "Hydrogen-rich plastics slow neutrons well.", "Lead glass": "Used in hot-cell windows so workers can see radioactive samples." },
+    near: { "Tinfoil/Foil": "Thin foil stops some beta, but not gamma or neutrons." },
+  },
+  {
+    q: "Name something in a Saudi home that uses electricity at night.", tag: "KSA",
+    fact: "Air conditioning drives Saudi Arabia's peak electricity demand, and it keeps running after sunset. That's why the night matters in our plan.",
+    a: "Air conditioner/AC/Air conditioning/Aircon:35|Lights/Lamps/Light:15|Fridge/Refrigerator:10|TV/Television:8|Phone charger/Charger/Phone:6|Wifi router/Router/Wifi/Internet:3|Water heater/Heater:3|Washing machine/Washer:3|Computer/PC/Laptop:3|Fan/Ceiling fan:2|PlayStation/Game console/Console/Xbox:2|Freezer:1.5|Water cooler/Water dispenser:1.5|Kettle:1|Microwave:1|Oven:0.8|Dishwasher:0.8|Iron:0.5|Coffee machine:0.5|Dryer/Clothes dryer:0.5|Electric car/EV:0.4|Water pump/Pump:0.4|Security camera/CCTV:0.3|Air purifier:0.3|Hair dryer:0.3|Doorbell:0.2|Smart speaker/Alexa:0.2|Incense burner/Mabkhara/Bakhoor:0.2|Aquarium:0.1|Treadmill:0.1|Elevator/Lift:0.1",
+    note: { "Incense burner": "An electric mabkhara for bakhoor: a very Saudi answer!", "Electric car": "Charging EVs at night will add to night demand in future." },
+    near: { "Candle": "That burns wax, not electricity." },
+  },
+  {
+    q: "Name a word that starts with NUC.", tag: "Words",
+    fact: "'Nucleus' comes from the Latin for 'kernel' or 'little nut'.",
+    a: "Nuclear:50|Nucleus:25|Nuclei:4|Nucleon:4|Nucleotide:4|Nucleic/Nucleic acid:3|Nuclide:3|Nucleolus:1|Nucleation:0.8|Nucleate:0.6|Nucleosynthesis:0.6|Nucleophile/Nucleophilic:0.4|Nucleoside:0.3|Nuclease:0.2|Nucleosome:0.2|Nucleoplasm:0.1|Nucleonics:0.1|Nucleolar:0.05|Nuclear-powered:0.1|Nucleoprotein:0.05",
+    note: { Nuclide: "A nucleus with a specific number of protons and neutrons.", Nucleosynthesis: "How stars and supernovae forge heavier elements.", Nucleonics: "An old name for nuclear engineering." },
+    near: { "Nuke": "Close, but it starts with NUK." },
+  },
+];
+if (typeof module !== "undefined") module.exports = BANK; else window.BANK = BANK;
