@@ -12,7 +12,7 @@ F_HEAD = None
 def fonts():
     global F_HEAD
     if F_HEAD is None:
-        F_HEAD = dict(h1=font_archivo(128), h2=font_archivo(112), mono=font_mono(34), mono_s=font_mono(26), big=font_archivo(200))
+        F_HEAD = dict(h1=font_archivo(128), h2=font_archivo(112), mono=font_mono(34), mono_s=font_mono(26), big=font_archivo(200), lab=font_archivo(56))
     return F_HEAD
 
 
@@ -119,7 +119,8 @@ def hook(t):
 
 def _registry():
     from scene_problem import problem
-    return {'hook': hook, 'problem': problem}
+    from scene_mission import mission
+    return {'hook': hook, 'problem': problem, 'mission': mission}
 
 
 def scene_for(t, name=None):
