@@ -9,9 +9,13 @@ https://abdullahkurdi-1.github.io/ME-Expo-for-ME454/core-dive/ and linked from t
 - You give one answer per prompt and have 25 seconds.
   - A wrong guess costs 2 seconds, and you can try again.
   - If you make a typo, the game suggests the fix and you tap DIVE again to confirm it.
-- The rarer your correct answer, the more points you score and the deeper you go:
-  plant site → containment building → steam generator → pressure vessel → core → fuel rod → fuel pellet → U-235 nucleus.
+- Every prompt takes you one layer deeper, so all 7 layers are seen in one game:
+  containment building → steam generator → pressure vessel → core → fuel rod → fuel pellet → U-235 nucleus.
+  The gauge on the right shows where you are in the whole reactor.
+- The rarer your correct answer, the deeper you sink into that layer and the more points you score.
   Each barrier you pass names its material, such as the concrete and liner, Alloy 690, SA-508 steel or zirconium alloy.
+- Your total score gives you a rank: Site visitor (0), Containment inspector (100), Steam engineer (180), Vessel specialist (260),
+  Core physicist (340), Fuel designer (420), Materials scientist (500) or Nucleus diver (580 and over).
 - At the end you see how deep you went, what each layer is made of, and a result you can share.
 - "Today's core" gives everyone the same 7 prompts on the same day. "Free dive" picks 7 at random.
   Every dive has at least 2 prompts on nuclear materials and 2 on Saudi Arabia.
@@ -45,6 +49,7 @@ The game does not query Google live, so it works without a network at the expo.
   - The sound is made with Web Audio.
 - `js/game.js`: the game flow.
 
+After changing any file, raise the `?v=` number on the links in `index.html` so browsers fetch the new version.
 To add a prompt, add an entry to `BANK` in `js/data.js` in the form `"Name/alias:weight|..."`.
 Fonts are in `assets/fonts`, each with its SIL Open Font License: Jersey 10, Pixelify Sans and Silkscreen.
 

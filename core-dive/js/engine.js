@@ -5,14 +5,14 @@ const CD = (() => {
 
   // Rarity tiers. share = estimated fraction of people who give that answer.
   const TIERS = [
-    { id: "fission", name: "FISSION", min: 0, pts: 100, color: "#ff8f3c", emoji: "🟧", line: "Hardly anyone says this. You split the atom!" },
-    { id: "critical", name: "CRITICAL", min: 0.002, pts: 80, color: "#ffc93c", emoji: "🟨", line: "Rare enough to keep a chain reaction going." },
-    { id: "fissile", name: "FISSILE", min: 0.007, pts: 60, color: "#b18cff", emoji: "🟪", line: "Rarer than U-235 in natural uranium (0.7%)." },
-    { id: "enriched", name: "ENRICHED", min: 0.02, pts: 40, color: "#3cc8ff", emoji: "🟦", line: "A cut above, like fuel enriched to 3 to 5%." },
-    { id: "stable", name: "STABLE", min: 0.06, pts: 25, color: "#7fe08a", emoji: "🟩", line: "Solid and common, like uranium-238." },
-    { id: "background", name: "BACKGROUND", min: 0.15, pts: 10, color: "#c9cfee", emoji: "⬜", line: "Everyone picks this one up, like background radiation." },
+    { id: "fission", name: "FISSION", min: 0, pts: 100, frac: 0.95, color: "#ff8f3c", emoji: "🟧", line: "Hardly anyone says this. You split the atom!" },
+    { id: "critical", name: "CRITICAL", min: 0.002, pts: 80, frac: 0.78, color: "#ffc93c", emoji: "🟨", line: "Rare enough to keep a chain reaction going." },
+    { id: "fissile", name: "FISSILE", min: 0.007, pts: 60, frac: 0.62, color: "#b18cff", emoji: "🟪", line: "Rarer than U-235 in natural uranium (0.7%)." },
+    { id: "enriched", name: "ENRICHED", min: 0.02, pts: 40, frac: 0.46, color: "#3cc8ff", emoji: "🟦", line: "A cut above, like fuel enriched to 3 to 5%." },
+    { id: "stable", name: "STABLE", min: 0.06, pts: 25, frac: 0.3, color: "#7fe08a", emoji: "🟩", line: "Solid and common, like uranium-238." },
+    { id: "background", name: "BACKGROUND", min: 0.15, pts: 10, frac: 0.14, color: "#c9cfee", emoji: "⬜", line: "Everyone picks this one up, like background radiation." },
   ];
-  const MISS = { id: "miss", name: "SCRAM", pts: 0, color: "#ff5b6e", emoji: "⬛", line: "Time ran out and the reactor shut itself down." };
+  const MISS = { id: "miss", name: "SCRAM", pts: 0, frac: 0.04, color: "#ff5b6e", emoji: "⬛", line: "Time ran out and the reactor shut itself down." };
   const tierFor = (share) => { let t = TIERS[TIERS.length - 1]; for (const x of TIERS) if (share >= x.min) t = x; return t; };
 
   // Reactor layers, from the outside in. at = score needed to reach the layer.
@@ -34,13 +34,10 @@ const CD = (() => {
     { at: 480, name: "U-235 nucleus", short: "Nucleus", scale: "15 fm", rank: "Nucleus diver",
       mat: "92 protons and 143 neutrons. One fission releases about 200 MeV, millions of times more than burning one molecule of gas." },
   ];
-  const layerOf = (score) => { let i = 0; LAYERS.forEach((l, k) => { if (score >= l.at) i = k; }); return i; };
-  // Camera position in "sections": the layer index plus progress through it.
-  const depthOf = (score) => {
-    const i = layerOf(score);
-    if (i === LAYERS.length - 1) return i; // keep the nucleus centred
-    return i + 0.22 * Math.min(1, (score - LAYERS[i].at) / (LAYERS[i + 1].at - LAYERS[i].at));
-  };
+  // Each prompt takes you one layer deeper (prompt 7 reaches the nucleus). How far into that layer you sink
+  // depends on the tier: frac 0.04 (SCRAM) to 0.95 (FISSION). Your rank title depends on your total score.
+  const RANK_AT = [0, 100, 180, 260, 340, 420, 500, 580];
+  const rankOf = (score) => { let i = 0; RANK_AT.forEach((a, k) => { if (score >= a) i = k; }); return i; };
 
   // ---------- text matching ----------
   const ELEMENTS = { hydrogen: "h", helium: "he", lithium: "li", beryllium: "be", boron: "b", carbon: "c", nitrogen: "n", oxygen: "o", fluorine: "f",
@@ -134,11 +131,10 @@ const CD = (() => {
   }
 
   const shareText = (results, score, mode, day) => {
-    const L = LAYERS[layerOf(score)];
-    return `CORE DIVE ☢ ${mode === "daily" ? "Core #" + day : "Free dive"} · ${score} pts\nReached: ${L.name}\n` +
+    return `CORE DIVE ☢ ${mode === "daily" ? "Core #" + day : "Free dive"} · ${score} pts\nRank: ${LAYERS[rankOf(score)].rank}\n` +
       results.map((r) => r.tier.emoji).join("") + "\nhttps://abdullahkurdi-1.github.io/ME-Expo-for-ME454/core-dive/";
   };
 
-  return { BANK, TIERS, MISS, LAYERS, tierFor, layerOf, depthOf, norm, key, judge, prep, pick, dayNumber, shareText, ROUNDS: 7, TIME: 25 };
+  return { BANK, TIERS, MISS, LAYERS, tierFor, rankOf, RANK_AT, norm, key, judge, prep, pick, dayNumber, shareText, ROUNDS: 7, TIME: 25 };
 })();
 if (typeof module !== "undefined") module.exports = CD;

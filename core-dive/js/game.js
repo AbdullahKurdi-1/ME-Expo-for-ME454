@@ -13,7 +13,7 @@
   SCENE.init($("px"));
   SOUND.s.on = store.get("sound", true);
 
-  const G = { mode: "daily", day: CD.dayNumber(), rounds: [], i: 0, score: 0, results: [], end: 0, timer: 0, pending: null, busy: false };
+  const G = { layer: 0, mode: "daily", day: CD.dayNumber(), rounds: [], i: 0, score: 0, results: [], end: 0, timer: 0, pending: null, busy: false };
 
   // tier table in "how it works"
   $("tierTable").innerHTML = "<tr><th>Tier</th><th>Share of people</th><th>Points</th></tr>" +
@@ -33,7 +33,7 @@
 
   let shown = 0;
   function hud(score = G.score) {
-    const L = CD.LAYERS[CD.layerOf(score)];
+    const L = CD.LAYERS[G.layer];
     $("hLayer").textContent = L.name;
     $("hScale").textContent = "scale " + L.scale;
     $("hScore").textContent = Math.round(score);
@@ -65,12 +65,12 @@
   // ---------- a game ----------
   function start(mode) {
     SOUND.unlock();
-    G.mode = mode; G.day = CD.dayNumber(); G.i = 0; G.score = 0; G.results = []; shown = 0;
+    G.mode = mode; G.day = CD.dayNumber(); G.i = 0; G.score = 0; G.layer = 0; G.results = []; shown = 0;
     const recent = store.get("recent", []);
     const idx = mode === "daily" ? CD.pick(CD.ROUNDS, G.day * 7919) : CD.pick(CD.ROUNDS, (Math.random() * 1e9) | 0, recent);
     if (mode === "free") store.set("recent", idx);
     G.rounds = idx.map((k) => CD.prep(CD.BANK[k]));
-    SCENE.dive(0, true);
+    SCENE.dive(0, 0, true);
     ask();
   }
 
@@ -143,15 +143,15 @@
     $("ans").disabled = true; $("go").disabled = true;
     $("ans").blur();
     const P = G.rounds[G.i], tier = x ? x.tier : CD.MISS;
-    const before = CD.layerOf(G.score);
+    const before = G.layer;
     G.score += tier.pts;
+    G.layer = Math.min(CD.LAYERS.length - 1, G.i + 1); // one layer deeper for every prompt
     G.results.push({ P, x, tier });
-    const after = CD.layerOf(G.score);
+    const after = G.layer;
     const level = x ? CD.TIERS.length - CD.TIERS.indexOf(tier) : 0;
-    if (!x) { SOUND.tier(0); hud(); return reveal(P, x, tier, before, after); }
     stage.classList.add("away");
-    const ms = SCENE.dive(G.score);
-    SOUND.dive(ms);
+    const ms = SCENE.dive(G.layer, tier.frac);
+    if (x) SOUND.dive(ms); else SOUND.buzz();
     rollTo(G.score, ms);
     setTimeout(() => {
       SCENE.land(`${tier.name} +${tier.pts}`, tier.color);
@@ -169,7 +169,7 @@
     $("rTier").className = "t-" + tier.id;
     $("rLine").textContent = tier.line;
     $("rAns").textContent = x ? `“${x.name}”` : "No answer locked in";
-    $("rPts").innerHTML = x ? `<b style="color:${tier.color}">+${tier.pts} PTS</b> · about ${pct(x.share)} of people say this` : `<b style="color:${tier.color}">+0 PTS</b> · you stay at the same depth`;
+    $("rPts").innerHTML = x ? `<b style="color:${tier.color}">+${tier.pts} PTS</b> · about ${pct(x.share)} of people say this` : `<b style="color:${tier.color}">+0 PTS</b> · you drift in at the top of the layer`;
     $("rNote").textContent = (x && x.note) || P.fact;
     const L = $("rLayer");
     if (after > before) {
@@ -190,11 +190,11 @@
   $("bNext").onclick = () => { G.i++; if (G.i < CD.ROUNDS) ask(); else end(); };
 
   function end() {
-    const li = CD.layerOf(G.score), L = CD.LAYERS[li];
+    const li = G.layer, ri = CD.rankOf(G.score);
     const best = Math.max(store.get("best", 0), G.score); store.set("best", best);
     if (G.mode === "daily") store.set("daily", { day: G.day, score: G.score });
-    $("eRank").textContent = L.rank;
-    $("eSum").innerHTML = `<b>${G.score}</b> points · reached the <b>${esc(L.name)}</b><br><small>${G.mode === "daily" ? "TODAY'S CORE #" + G.day : "FREE DIVE"} · YOUR BEST: ${best}</small>`;
+    $("eRank").textContent = CD.LAYERS[ri].rank;
+    $("eSum").innerHTML = `<b>${G.score}</b> points · you dove all the way to the <b>${esc(CD.LAYERS[li].name)}</b><br><small>${G.mode === "daily" ? "TODAY'S CORE #" + G.day : "FREE DIVE"} · YOUR BEST: ${best}</small>`;
     $("eRows").innerHTML = G.results.map((r, k) =>
       `<div class="er"><i style="background:${r.tier.color}"></i><span>${k + 1}. ${esc(r.P.q.replace(/^Name /, "").replace(/\.$/, ""))}</span><b>${r.x ? esc(r.x.name) : "—"}</b><em style="color:${r.tier.color}">${r.tier.name} +${r.tier.pts}</em></div>`).join("");
     $("eLayers").innerHTML = CD.LAYERS.map((l, k) => `<li class="${k <= li ? "ok" : ""}"><b>${esc(l.name)}</b><span>${esc(l.mat)}</span></li>`).join("");
@@ -204,7 +204,7 @@
     $("pName").value = store.get("name", ""); $("pName").disabled = false; $("bSave").disabled = false;
     $("saveMsg").textContent = BOARD.online ? "One live board for every player at the expo." : "The board keeps scores on this device.";
     show("end");
-    if (li === CD.LAYERS.length - 1) SOUND.tier(6);
+    if (ri >= CD.LAYERS.length - 2) SOUND.tier(6);
   }
 
   $("bShare").onclick = async () => {
@@ -223,7 +223,7 @@
   function title() {
     clearInterval(G.timer);
     G.score = 0; G.results = []; shown = 0;
-    SCENE.dive(0, true); SCENE.clearLanding();
+    G.layer = 0; SCENE.dive(0, 0, true); SCENE.clearLanding();
     const d = store.get("daily", null), best = store.get("best", 0);
     $("tMeta").textContent = `CORE #${G.day} · 7 PROMPTS · 25 SECONDS EACH` + (best ? ` · BEST ${best}` : "") + (d && d.day === G.day ? ` · TODAY: ${d.score}` : "");
     show("title");
@@ -237,7 +237,7 @@
     if (name.length < 2) { $("saveMsg").textContent = "Type a name (2 to 16 letters)."; $("pName").focus(); return; }
     G.saved = true; $("bSave").disabled = true; $("pName").disabled = true; $("saveMsg").textContent = "Saving…";
     store.set("name", name);
-    const res = await BOARD.submit({ name, score: G.score, layer: CD.layerOf(G.score), mode: G.mode, day: G.day, tiers: G.results.map((r) => r.tier.emoji).join("") });
+    const res = await BOARD.submit({ name, score: G.score, layer: CD.rankOf(G.score), mode: G.mode, day: G.day, tiers: G.results.map((r) => r.tier.emoji).join("") });
     const kind = G.mode === "daily" ? "today" : "all", { rows, total } = await BOARD.list(kind, G.day);
     const rank = rows.findIndex((r) => r.id === res.id) + 1;
     const where = res.where === "online" ? "" : res.error ? " (Couldn't reach the live board, so it's saved on this device for now.)" : " (on this device)";
@@ -256,9 +256,9 @@
     $("boardWhere").textContent = (where === "online" ? "LIVE · ALL PLAYERS · " : where === "device-fallback" ? "OFFLINE · SHOWING THIS DEVICE · " : "THIS DEVICE · ") +
       (tab === "today" ? `CORE #${CD.dayNumber()} · SAME 7 PROMPTS FOR EVERYONE` : "EVERY DIVE, DAILY AND FREE") + ` · ${total} SCORE${total === 1 ? "" : "S"}`;
     $("boardList").innerHTML = rows.length ? rows.map((r, k) => {
-      const L = CD.LAYERS[Math.min(CD.LAYERS.length - 1, r.layer | 0)];
+      const rank = CD.LAYERS[Math.min(CD.LAYERS.length - 1, Math.max(0, r.layer | 0))].rank;
       return `<li class="${r.id === hi || mine.includes(r.id) ? "me" : ""}"><span class="rk">${k + 1}</span>` +
-        `<span class="nm">${esc(r.name)}<small>${r.mode === "daily" ? "CORE #" + (r.day | 0) : "FREE DIVE"} · ${esc(L.short.toUpperCase())}</small></span>` +
+        `<span class="nm">${esc(r.name)}<small>${r.mode === "daily" ? "CORE #" + (r.day | 0) : "FREE DIVE"} · ${esc(rank.toUpperCase())}</small></span>` +
         `<span class="sc">${r.score | 0}<small>${esc(r.tiers || "")}</small></span></li>`;
     }).join("") : `<li class="empty">No scores yet. Be the first diver!</li>`;
     const me = $("boardList").querySelector("li.me"); if (me && hi) me.scrollIntoView({ block: "nearest" });

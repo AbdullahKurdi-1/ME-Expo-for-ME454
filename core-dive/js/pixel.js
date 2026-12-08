@@ -498,11 +498,11 @@ const SCENE = (() => {
   }
 
   // ---------- public ----------
-  function depthOf(score) {
-    const L = CD.LAYERS, i = CD.layerOf(score);
-    if (i === 0) return 150;
-    const top = TOP[i], bot = i + 1 < L.length ? TOP[i + 1] : WORLD - 140, a = L[i].at, b = i + 1 < L.length ? L[i + 1].at : 700;
-    return top + 46 + Math.min(1, (score - a) / (b - a)) * (bot - top - 86);
+  // Layer 0 is the plant site; layers 1-7 are reached one per prompt. frac (0-1) is how far into the layer.
+  function depthOf(layer, frac) {
+    if (layer <= 0) return 150;
+    const top = TOP[layer], bot = layer + 1 < TOP.length ? TOP[layer + 1] : WORLD - 140;
+    return top + 46 + Math.max(0, Math.min(1, frac)) * (bot - top - 86);
   }
   return {
     init(canvas) {
@@ -513,11 +513,11 @@ const SCENE = (() => {
       requestAnimationFrame(frame);
     },
     mode(m) { S.mode = m; },
-    // Move the neutron to the depth for this score. Returns the dive time in ms.
-    dive(score, instant) {
-      const to = depthOf(score);
+    // Move the neutron into a layer, frac of the way down it. Returns the dive time in ms.
+    dive(layer, frac, instant) {
+      const to = depthOf(layer, frac);
       if (instant || reduced) { S.depth = S.to = to; S.dur = 0; return 0; }
-      S.from = S.depth; S.to = to; S.t0 = performance.now(); S.dur = Math.round(700 + Math.min(2300, Math.abs(to - S.from) * 6));
+      S.from = S.depth; S.to = to; S.t0 = performance.now(); S.dur = Math.round(900 + Math.min(2100, Math.abs(to - S.from) * 3.5));
       return S.dur;
     },
     land(label, color) { S.landing = { y: S.to, label, color, t0: performance.now() / 1000 }; },
