@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "coredive": {
+      "scores": {
+        ".read": true,
+        ".indexOn": ["score", "day"],
+        "$id": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['name', 'score', 'layer', 'mode', 'day', 't'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16" },
+          "score": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 700" },
+          "layer": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+          "mode": { ".validate": "newData.val() === 'daily' || newData.val() === 'free'" },
+          "day": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000" },
+          "tiers": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "t": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

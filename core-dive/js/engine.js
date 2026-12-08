@@ -119,11 +119,18 @@ const CD = (() => {
   function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const EPOCH = Date.UTC(2026, 11, 1);
   const dayNumber = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1;
+  // 7 prompts: at least 2 on materials and 2 on Saudi Arabia, at most 3 of those and 1 of any other topic.
   function pick(n, seed, avoid = []) {
     const r = rng(seed), idx = BANK.map((_, i) => i);
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-    const fresh = idx.filter((i) => !avoid.includes(i)), old = idx.filter((i) => avoid.includes(i));
-    return fresh.concat(old).slice(0, n);
+    const order = idx.filter((i) => !avoid.includes(i)).concat(idx.filter((i) => avoid.includes(i)));
+    const out = [], count = {}, cap = (tag) => (tag === "Materials" || tag === "KSA" ? 3 : 1);
+    const take = (i) => { out.push(i); count[BANK[i].tag] = (count[BANK[i].tag] || 0) + 1; };
+    for (const tag of ["Materials", "KSA"]) order.filter((i) => BANK[i].tag === tag).slice(0, 2).forEach(take);
+    for (const i of order) if (out.length < n && !out.includes(i) && (count[BANK[i].tag] || 0) < cap(BANK[i].tag)) take(i);
+    for (const i of order) if (out.length < n && !out.includes(i)) take(i);
+    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out.slice(0, n);
   }
 
   const shareText = (results, score, mode, day) => {

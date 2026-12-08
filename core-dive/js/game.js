@@ -200,6 +200,9 @@
     $("eLayers").innerHTML = CD.LAYERS.map((l, k) => `<li class="${k <= li ? "ok" : ""}"><b>${esc(l.name)}</b><span>${esc(l.mat)}</span></li>`).join("");
     $("eShare").textContent = CD.shareText(G.results, G.score, G.mode, G.day);
     SCENE.clearLanding();
+    G.saved = false;
+    $("pName").value = store.get("name", ""); $("pName").disabled = false; $("bSave").disabled = false;
+    $("saveMsg").textContent = BOARD.online ? "One live board for every player at the expo." : "The board keeps scores on this device.";
     show("end");
     if (li === CD.LAYERS.length - 1) SOUND.tier(6);
   }
@@ -226,6 +229,54 @@
     show("title");
   }
 
+  // ---------- leaderboard ----------
+  $("saveForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (G.saved) return;
+    const name = BOARD.clean($("pName").value);
+    if (name.length < 2) { $("saveMsg").textContent = "Type a name (2 to 16 letters)."; $("pName").focus(); return; }
+    G.saved = true; $("bSave").disabled = true; $("pName").disabled = true; $("saveMsg").textContent = "Saving…";
+    store.set("name", name);
+    const res = await BOARD.submit({ name, score: G.score, layer: CD.layerOf(G.score), mode: G.mode, day: G.day, tiers: G.results.map((r) => r.tier.emoji).join("") });
+    const kind = G.mode === "daily" ? "today" : "all", { rows, total } = await BOARD.list(kind, G.day);
+    const rank = rows.findIndex((r) => r.id === res.id) + 1;
+    const where = res.where === "online" ? "" : res.error ? " (Couldn't reach the live board, so it's saved on this device for now.)" : " (on this device)";
+    $("saveMsg").innerHTML = (rank ? `Saved! You're <b>#${rank}</b> of ${total} ${kind === "today" ? "on today's core" : "dives"}.` : "Saved!") + esc(where);
+    SOUND.tier(rank === 1 ? 6 : 3);
+    openBoard(kind, res.id);
+  });
+
+  const board = $("board");
+  let tab = "today", hi = null, refresh = 0;
+  async function renderBoard() {
+    $("tabToday").setAttribute("aria-selected", String(tab === "today"));
+    $("tabAll").setAttribute("aria-selected", String(tab === "all"));
+    const { rows, total, where } = await BOARD.list(tab, CD.dayNumber());
+    const mine = BOARD.mine();
+    $("boardWhere").textContent = (where === "online" ? "LIVE · ALL PLAYERS · " : where === "device-fallback" ? "OFFLINE · SHOWING THIS DEVICE · " : "THIS DEVICE · ") +
+      (tab === "today" ? `CORE #${CD.dayNumber()} · SAME 7 PROMPTS FOR EVERYONE` : "EVERY DIVE, DAILY AND FREE") + ` · ${total} SCORE${total === 1 ? "" : "S"}`;
+    $("boardList").innerHTML = rows.length ? rows.map((r, k) => {
+      const L = CD.LAYERS[Math.min(CD.LAYERS.length - 1, r.layer | 0)];
+      return `<li class="${r.id === hi || mine.includes(r.id) ? "me" : ""}"><span class="rk">${k + 1}</span>` +
+        `<span class="nm">${esc(r.name)}<small>${r.mode === "daily" ? "CORE #" + (r.day | 0) : "FREE DIVE"} · ${esc(L.short.toUpperCase())}</small></span>` +
+        `<span class="sc">${r.score | 0}<small>${esc(r.tiers || "")}</small></span></li>`;
+    }).join("") : `<li class="empty">No scores yet. Be the first diver!</li>`;
+    const me = $("boardList").querySelector("li.me"); if (me && hi) me.scrollIntoView({ block: "nearest" });
+  }
+  function openBoard(which, id) {
+    tab = which || tab; hi = id || null; board.hidden = false; renderBoard();
+    clearInterval(refresh); refresh = setInterval(() => !board.hidden && renderBoard(), 15000);
+    $("bBoardClose").focus({ preventScroll: true });
+  }
+  function closeBoard() { board.hidden = true; clearInterval(refresh); }
+  $("bBoard").onclick = () => openBoard("today");
+  $("bBoard2").onclick = () => openBoard(G.mode === "daily" ? "today" : "all");
+  $("bBoardClose").onclick = closeBoard;
+  $("tabToday").onclick = () => { tab = "today"; renderBoard(); };
+  $("tabAll").onclick = () => { tab = "all"; renderBoard(); };
+  board.addEventListener("click", (e) => { if (e.target === board) closeBoard(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !board.hidden) closeBoard(); });
+
   $("bDaily").onclick = () => start("daily");
   $("bFree").onclick = () => start("free");
   $("bAgain").onclick = () => start("free");
@@ -237,5 +288,7 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !how.hidden) how.hidden = true; });
 
   title();
+  // core-dive/#leaderboard shows the board full screen, e.g. on a TV at the booth. It refreshes every 15 s.
+  if (location.hash === "#leaderboard") { document.body.classList.add("kiosk"); openBoard("today"); }
   window.__CD = { G }; // used by our automated checks
 })();
