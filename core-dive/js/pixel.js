@@ -397,12 +397,24 @@ const SCENE = (() => {
 
   // ---------- the depth ruler on the right ----------
   const NAMES = ["SITE", "CONTAINMENT", "STEAM GEN", "VESSEL", "CORE", "FUEL ROD", "PELLET", "NUCLEUS"];
-  function drawRuler(cam, youY) {
-    const x = W - 5;
-    R(ctx, x, 0, 1, H, "rgba(255,255,255,.3)");
-    for (let wy = Math.ceil(cam / 20) * 20; wy < cam + H; wy += 20) R(ctx, x - (wy % 100 ? 2 : 4), wy - cam, wy % 100 ? 2 : 4, 1, "rgba(255,255,255,.45)");
-    TOP.forEach((ty, i) => { if (i && ty - cam > -8 && ty - cam < H) { R(ctx, x - 8, ty - cam, 8, 1, "#ffffffaa"); text(ctx, NAMES[i], x - 10, ty - cam - 4, "rgba(255,255,255,.75)", "right"); } });
-    R(ctx, x - 2, youY - 2, 5, 5, "#3cc8ff"); text(ctx, "YOU", x - 6, youY - 4, "#3cc8ff", "right");
+  // A gauge of the whole reactor: SITE at the top, NUCLEUS at the bottom. The YOU marker slides down as you dive.
+  function drawRuler(t) {
+    const x = W - 6, y0 = Math.round((innerWidth <= 600 ? 124 : 96) / PX), y1 = H - 8;
+    const top = 150, bot = WORLD - 140, at = (d) => Math.round(y0 + Math.max(0, Math.min(1, (d - top) / (bot - top))) * (y1 - y0));
+    const you = at(S.depth);
+    R(ctx, x, y0, 1, y1 - y0, "rgba(255,255,255,.28)");
+    R(ctx, x - 1, y0, 3, you - y0, "#3cc8ff");
+    for (let k = 0; k <= 20; k++) { const y = Math.round(y0 + (k / 20) * (y1 - y0)); R(ctx, x - 2, y, 2, 1, "rgba(255,255,255,.4)"); }
+    TOP.forEach((ty, i) => {
+      const y = i ? at(ty) : y0, past = S.depth >= ty;
+      R(ctx, x - 6, y, 6, 1, past ? "#3cc8ff" : "#ffffffaa");
+      if (Math.abs(y - you) > 7) text(ctx, NAMES[i], x - 9, y - 4, past ? "rgba(166,240,255,.9)" : "rgba(255,255,255,.6)", "right");
+    });
+    ctx.globalAlpha = 0.35 + 0.25 * Math.sin(t * 5); disc(ctx, x, you, 4, "#3cc8ff"); ctx.globalAlpha = 1;
+    R(ctx, x - 2, you - 2, 5, 5, "#ffffff"); R(ctx, x - 1, you - 1, 3, 3, "#3cc8ff");
+    ctx.font = "8px Silkscreen, monospace"; const w = Math.ceil(ctx.measureText("YOU").width) + 5;
+    R(ctx, x - 7 - w, you - 5, w, 10, "#3cc8ff"); P(ctx, x - 7, you - 1, "#3cc8ff"); R(ctx, x - 7, you - 1, 2, 3, "#3cc8ff");
+    ctx.fillStyle = "#05071a"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText("YOU", x - 4 - w, you - 4);
   }
 
   // ---------- tier creatures shown with the result ----------
@@ -463,12 +475,12 @@ const SCENE = (() => {
     if (speed > 30) for (let k = 0; k < 26; k++) { const x = hash(k, 77) * W, y = ((hash(k, 78) * H - t * speed * 0.9) % H + H) % H, l = Math.min(26, speed / 20); R(ctx, x, y, 1, l, "rgba(220,240,255,.35)"); }
     if (S.landing) {
       const L = S.landing, y = L.y - S.camI, e = t - L.t0, a = Math.min(1, e * 2);
-      ctx.globalAlpha = a * 0.8; for (let x = Math.round(W * 0.06); x < W - 40; x += 4) R(ctx, x, y, 2, 1, L.color); ctx.globalAlpha = a;
-      text(ctx, L.label, W - 44, y - 10, L.color, "right"); ctx.globalAlpha = 1;
+      ctx.globalAlpha = a * 0.8; for (let x = Math.round(W * 0.06); x < W - 14; x += 4) R(ctx, x, y, 2, 1, L.color); ctx.globalAlpha = a;
+      text(ctx, L.label, Math.max(12, Math.round(W * 0.12)) + 14, y - 12, L.color, "left"); ctx.globalAlpha = 1;
     }
     const sx = Math.max(12, Math.round(W * 0.12)), sy = Math.round(S.depth - S.camI + (speed > 30 ? 0 : Math.sin(t * 2) * 2));
     drawMe(t, sx, sy, speed);
-    if (S.mode !== "title") drawRuler(S.camI, sy);
+    if (S.mode !== "title") drawRuler(t);
     if (S.tier && S.anchor && !S.cut) {
       const r = S.anchor.getBoundingClientRect();
       if (r.height) drawTier(S.tier, Math.round((r.left + r.width / 2) / PX), Math.round(r.top / PX) - 20, t - S.tierT);
