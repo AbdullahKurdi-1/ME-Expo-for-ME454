@@ -66,7 +66,10 @@ class Canvas:
                     self.px(xx, yy, c)
 
     def blit(self, spr, x, y):
-        self.im.paste(spr, (int(x), int(y)))
+        if spr.mode == 'RGBA':
+            self.im.paste(spr, (int(x), int(y)), spr)
+        else:
+            self.im.paste(spr, (int(x), int(y)))
 
     def upscale(self, scale=4):
         return self.im.resize((self.w * scale, self.h * scale), Image.NEAREST)
