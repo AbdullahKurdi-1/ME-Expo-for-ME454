@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1330">
+  <title>Power the Kingdom: Night Shift</title>
+  <meta name="claude:search" content="A pixel-art grid strategy and action game set in Saudi Arabia from 2028 to 2040. Players buy solar, wind, battery and nuclear project cards, place them on a map, then run each day live and hold a button to release stored power after sunset. Blackouts cost lives, and the final score checks clean power, CO2 cuts and reliability.">
+  <link rel="icon" href="assets/solar.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="js/sim.js"></script>
+  <script defer src="js/day.js"></script>
+  <script defer src="js/ui.js"></script>
+</head>
+<body>
+  <div class="shell" id="app">
+    <header class="top">
+      <div class="brand"><b>POWER THE <em>KINGDOM</em></b><span>NIGHT SHIFT</span></div>
+      <div class="hud" aria-label="Game status">
+        <span id="hud-year">2028</span>
+        <span class="hearts" id="hud-hearts" aria-label="Lives"></span>
+        <span id="hud-money">$0.0B</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel board" aria-label="Map of Saudi Arabia">
+        <div class="maphead"><span id="map-title">SAUDI ARABIA</span><strong id="clock">BUILD</strong></div>
+        <div id="map" class="map">
+          <img class="terrain" src="assets/atlas.png" alt="Pixel map of Saudi Arabia between the Red Sea and the Arabian Gulf.">
+          <div id="night" class="night"></div>
+          <span class="map-label red-sea">RED SEA</span><span class="map-label gulf">ARABIAN GULF</span>
+          <div id="cities" aria-hidden="true"></div>
+          <div id="facilities" aria-hidden="true"></div>
+          <div id="pins" role="group" aria-label="Sites you can build on" hidden></div>
+        </div>
+        <p id="caption" class="caption" aria-live="polite"></p>
+      </section>
+
+      <section id="build" class="panel side" hidden>
+        <p class="kicker" id="b-round">ROUND 1 OF 5</p>
+        <h2 id="b-title" tabindex="-1">Build for 2028.</h2>
+        <div class="brief">
+          <div><b>WEATHER FORECAST</b><strong id="b-forecast">Clear skies</strong></div>
+          <div><b>OIL PLANTS STILL RUNNING</b><strong id="b-oil">30 GW</strong><div class="oilbar"><i id="b-oilbar"></i></div></div>
+        </div>
+        <p id="b-hint">Tap a card, then tap a glowing site on the map.</p>
+        <div class="cards" id="cards"></div>
+        <div class="row">
+          <button class="secondary" id="undo" type="button" disabled>Undo</button>
+          <button class="primary" id="go" type="button">Run the day →</button>
+        </div>
+        <p class="note" id="b-note"></p>
+      </section>
+
+      <section id="day" class="panel side" hidden>
+        <div class="banner" id="d-banner"><b id="d-event">Clear skies</b><span id="d-eventtext"></span></div>
+        <div class="fig"><canvas id="chart" aria-label="Supply and demand through the day"></canvas></div>
+        <div class="legend">
+          <span><i style="background:#3cc8ff"></i>Nuclear</span><span><i style="background:#3ee08f"></i>Wind</span>
+          <span><i style="background:#ffc93c"></i>Solar</span><span><i style="background:#b9c3ef"></i>Storage</span>
+          <span><i style="background:#8f86ff"></i>Gas</span><span><i style="background:#ff8f3c"></i>Oil</span>
+          <span><i style="background:#ff6b5e"></i>Blackout</span>
+        </div>
+        <div class="readout">
+          <div><b>DEMAND</b><strong id="r-demand">0 GW</strong></div>
+          <div><b>CLEAN</b><strong id="r-clean">0 GW</strong></div>
+          <div><b>OIL</b><strong id="r-oil">0 GW</strong></div>
+          <div><b>BLACKOUT</b><strong id="r-un">0 GWh</strong></div>
+        </div>
+        <div class="alert" id="alert" role="status">The day begins.</div>
+        <div class="controls">
+          <button class="hold" id="hold" type="button"><i class="fill" id="hold-fill"></i><span>HOLD TO RELEASE STORAGE</span><small id="hold-text">No batteries built</small></button>
+          <button class="save" id="save" type="button">SAVE POWER<small>−6% demand · 2 h · once</small></button>
+        </div>
+        <div class="speed"><span>Hold the button, or the space bar.</span><button id="speed" type="button">SPEED 1×</button></div>
+      </section>
+
+      <section id="report" class="panel side" hidden>
+        <p class="kicker" id="p-kicker">2028 · NIGHT REPORT</p>
+        <h2 class="verdict" id="p-verdict" tabindex="-1">Lights stayed on.</h2>
+        <p id="p-sub"></p>
+        <ul class="goals" id="p-goals"></ul>
+        <ul class="lessons" id="p-lessons"></ul>
+        <button class="primary" id="next" type="button" style="width:100%">Next →</button>
+      </section>
+    </main>
+
+    <footer><span>ME 454 · GROUP 2</span><span class="footer-note">Simplified teaching model of our project scenario. Not a forecast.</span></footer>
+  </div>
+
+  <div class="overlay" id="intro">
+    <div class="dialog" role="dialog" aria-labelledby="intro-title">
+      <div class="hero"><h1 id="intro-title">POWER THE <em>KINGDOM.</em></h1></div>
+      <div class="body">
+        <p class="kicker">NIGHT SHIFT · 2028 TO 2040</p>
+        <p>Old oil plants are retiring and no new fossil plants will be built. Build clean power so the lights stay on <b>every night</b>, and cut CO₂ by 30% by 2040.</p>
+        <ol class="steps">
+          <li><b>1</b><span><b>Build.</b> Spend your budget on project cards, then tap a site on the map.</span></li>
+          <li><b>2</b><span><b>Run the day.</b> When the sun sets, <b>hold</b> the storage button to keep the cities lit.</span></li>
+          <li><b>3</b><span><b>Survive.</b> Each blackout costs a heart. Lose three, or go dark in 2040, and the grid fails.</span></li>
+        </ol>
+        <button class="primary" id="start" type="button" style="width:100%">Start the shift →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="final" hidden>
+    <div class="dialog" role="dialog" aria-labelledby="f-title">
+      <div class="hero"><h1 id="f-title">Kingdom powered.</h1></div>
+      <div class="body">
+        <div class="stars" id="f-stars" aria-label="Rating"></div>
+        <p id="f-sub"></p>
+        <ul class="goals" id="f-goals"></ul>
+        <ul class="lessons" id="f-lessons"></ul>
+        <details><summary>Your mix vs our group's plan</summary><div id="f-table"></div></details>
+        <div class="row" style="margin-top:12px"><button class="primary" id="again" type="button">Play again →</button></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
