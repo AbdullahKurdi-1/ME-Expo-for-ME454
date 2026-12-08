@@ -46,6 +46,7 @@ The site continues the poster: a **dark navy night** with three bright "energy" 
 | `--batt` | `#b9c3ef` | **Batteries** |
 
 Supporting values:
+
 - Card fill `rgba(255,255,255,.045)`, card/hairline border `rgba(255,255,255,.12)`, inset tiles `rgba(0,0,0,.22)`.
 - Lead paragraph colour `#d6dbf5`.
 - Night chapter background: vertical gradient `#0f1330 → #0a0d24 (30%) → #0a0d24 (70%) → #0f1330`. Team footer background `#0b0e26`.
