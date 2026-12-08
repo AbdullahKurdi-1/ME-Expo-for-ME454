@@ -117,6 +117,41 @@ def hook(t):
     return c, shot
 
 
-def scene_for(t):
-    name = TL.scene_at(t)[0]
-    return {'hook': hook}.get(name, hook)(t)
+def _registry():
+    from scene_problem import problem
+    return {'hook': hook, 'problem': problem}
+
+
+def scene_for(t, name=None):
+    reg = _registry()
+    name = name or TL.scene_at(t)[0]
+    fn = reg.get(name) or reg[list(reg)[-1]]          # scenes not built yet reuse the last built one
+    return fn(t)
+
+
+def _blocks(img_a, img_b, p, bs=32):
+    """Pixel-block dissolve between two full-size frames (p: 0 -> a, 1 -> b)."""
+    from PIL import Image
+    gw, gh = img_a.width // bs, img_a.height // bs
+    m = Image.new('L', (gw, gh), 0)
+    for y in range(gh):
+        for x in range(gw):
+            n = ((x * 73856093) ^ (y * 19349663)) & 0xFFFF
+            if n / 65535.0 < p:
+                m.putpixel((x, y), 255)
+    return Image.composite(img_b, img_a, m.resize(img_a.size, Image.NEAREST))
+
+
+TRANS = 0.5
+
+
+def frame_at(t):
+    """Final 1920x1080 frame, with a pixel-block dissolve into each new scene."""
+    names = [n for n, a, b in TL.SCENES]
+    name, _, local = TL.scene_at(t)
+    i = names.index(name)
+    cur = compose(scene_for(t, name))
+    if i > 0 and local < TRANS:
+        prev = compose(scene_for(t, names[i - 1]))
+        return _blocks(prev, cur, local / TRANS)
+    return cur

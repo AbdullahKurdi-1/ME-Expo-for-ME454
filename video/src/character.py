@@ -127,3 +127,33 @@ def engineer_side(c, x, y, facing=1, mouth='closed', blink=False, arm='down', wa
         R(2, -26, 14, -23, NAVY); R(14, -29, 17, -23, SKIN)
     elif arm == 'hold':
         R(1, -22, 9, -19, NAVY); R(9, -23, 12, -19, SKIN)
+
+
+def engineer_mini(c, x, y, facing=1, walk=0, mouth=False, arm=None, bob=0, blink=False):
+    """Map-scale engineer (~20 px tall). Same colours, helmet and badge as the large sprite."""
+    y += bob
+    def R(x0, y0, x1, y1, col):
+        a, b = (x + x0, x + x1) if facing == 1 else (x - x1, x - x0)
+        c.rect(a, y + y0, b, y + y1, col)
+    la, lb = {0: (0, 0), 1: (-1, 1), 2: (0, 0), 3: (1, -1), 4: (0, 0)}[walk]
+    up_a = 1 if walk == 2 else 0
+    up_b = 1 if walk == 4 else 0
+    R(-3 + la, -5, -1 + la, -up_a, PANTS); R(1 + lb, -5, 3 + lb, -up_b, PANTS)
+    R(-3 + la, -1 - up_a, -1 + la + 1, -up_a, BOOT); R(1 + lb, -1 - up_b, 3 + lb + 1, -up_b, BOOT)
+    R(-4, -12, 4, -5, NAVY); R(-4, -12, -3, -5, NAVY_D)
+    R(-4, -8, 4, -7, NUC); R(1, -11, 3, -9, NUC)
+    if arm == 'point':
+        R(3, -11, 9, -10, NAVY); R(9, -11, 11, -10, SKIN)
+    elif arm == 'up':
+        R(3, -16, 5, -10, NAVY); R(3, -18, 5, -16, SKIN)
+    else:
+        R(-5, -11, -4, -6, NAVY); R(4, -11, 5, -6, NAVY)
+    R(-3, -17, 3, -12, SKIN); R(-3, -13, 3, -12, HAIR)
+    ey = -15
+    if blink:
+        R(-1, ey, 0, ey + 1, HAIR); R(1, ey, 2, ey + 1, HAIR)
+    else:
+        R(-1, ey, 0, ey + 1, INK); R(1, ey, 2, ey + 1, INK)
+    if mouth:
+        R(0, -13, 2, -12, MOUTH)
+    R(-4, -19, 4, -16, HELM); R(-3, -20, 3, -19, HELM); R(-5, -17, 5, -16, HELM_D); R(0, -20, 1, -16, NUC)
