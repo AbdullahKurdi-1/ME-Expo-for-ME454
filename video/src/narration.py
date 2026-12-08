@@ -14,4 +14,4 @@ LINES = [
     ("outro",    "Explore the mix. Power the kingdom."),
 ]
 VOICE = "am_michael"   # Kokoro-82M synthetic voice (Apache-2.0 model); not a real person's voice
-SPEED = 1.0
+SPEED = 1.08
