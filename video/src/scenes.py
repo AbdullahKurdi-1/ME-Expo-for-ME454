@@ -121,7 +121,8 @@ def _registry():
     from scene_problem import problem
     from scene_mission import mission
     from scene_mix import mix_scene
-    return {'hook': hook, 'problem': problem, 'mission': mission, 'mix': mix_scene}
+    from scene_result import result
+    return {'hook': hook, 'problem': problem, 'mission': mission, 'mix': mix_scene, 'result': result}
 
 
 def scene_for(t, name=None):

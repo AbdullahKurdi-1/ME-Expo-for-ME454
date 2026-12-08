@@ -41,7 +41,7 @@ def night_k(u):
     return smooth(6.8, 7.6, u)
 
 
-def mix_scene(t):
+def mix_scene(t, engineer=True):
     u = t - 15.4
     frame = int(t * TL.FPS)
     k = night_k(u)
@@ -85,6 +85,8 @@ def mix_scene(t):
     charge = 1.0 - 0.6 * smooth(7.3, 8.4, u)
     for site, dx, dy in BATTS:
         x, y = M(site, dx, dy); battery(c, x, y, charge, build=smooth(6.7, 7.0, u))
+    if not engineer:
+        return c, dict(zoom=1, overlays=[])
     # engineer
     (ex, ey), face, hopping, hp = engineer_at(u)
     react = 6.4 <= u < 7.1
