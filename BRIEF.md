@@ -11,7 +11,7 @@ A **mobile-first, single-page scrollytelling website** for an engineering expo. 
 
 - **Topic:** the future of nuclear power in Saudi Arabia, comparing today's oil-and-gas grid with our group's optimized clean-energy plan.
 - **Course / team:** ME 454 *Materials in Nuclear Power Plants*, Group 2, ME Expo 2026. Team: Abdullah Kurdi, Ali Al-yami, Ghaida Al-timyat, Nawaf Al-zahrani. Supervised by Prof. Zuhair Gasem.
-- **Story arc:** the sun sets → today's problem → the key decision (oil first) → our plan → the night nuclear carries → the result → the materials that make it safe → our vision → quiz → team.
+- **Story arc:** the sun sets → today's problem → the key decision (oil first) → our plan → the night nuclear carries → the result → what oil and gas prices change → the materials that make it safe → our vision → quiz → team.
 - **Tone:** confident, plain English, short sentences, honest about weaknesses (say where nuclear is *not* the answer). No hype words.
 
 ### Technical constraints
@@ -146,9 +146,16 @@ Each chapter: small kicker (`01 TODAY`), a big uppercase title, a lead paragraph
 ### 05 · The result: *"Drag from today to our plan."*
 - Slider 0→100% morphs a stacked bar (TWh): Oil 166.7→41.7, Gas 333.3 (constant), Solar 0→67.8, Wind 0→32.8, Nuclear 0→24.5; legend with live numbers; three tiles: CO₂ (215 → 140 Mt), CO₂ cut (0 → −34.7%, turns green at ≥ 30%), barrels freed (0 → 504k/day). The slider auto-glides to the plan the first time it is seen, unless the visitor touches it.
 - Three headline stat boxes: **−35%** CO₂ (target was −30%) · **504k** barrels of oil freed per day · **$4.3B** a year to run.
-- Oil-price slider $40–$120 (default $80): value of freed oil = `0.1838 × price` $B/yr (184 M barrels a year) → $14.7B at $80; ratio to the $4.34B running cost → 3.4×. Row of 12 barrel icons lights up (1 icon = $2B). Honest note: this is an opportunity value, not cash profit.
+- A short link points to chapter 06 for the oil and gas price calculations.
 
-### 06 · Materials: *"Four walls between the fuel and you."* (course-specific chapter)
+### 06 · The cost: *"What if oil or gas gets cheaper, or dearer?"*
+- Two sliders: oil $20–150/bbl (default $80, presets $50/$80/$110) and gas $1–20/MMBtu (default $6, presets $3/$6/$12). Fuel is valued at export (opportunity) prices.
+- Step 1, fuel cost of one kWh, every line shown live: oil `3.6 GJ ÷ 0.40 ÷ 6.12 GJ/bbl = 1.471 bbl/MWh × price`; gas `3.6 GJ ÷ 0.60 ÷ 1.055 GJ/MMBtu = 5.687 MMBtu/MWh × price`; clean plan `$4.34B ÷ 125 TWh = 3.47 ¢/kWh` at any price. Bars compare the three.
+- Step 2, yearly bill: today `166.7 TWh × oil $/MWh + 333.3 TWh × gas $/MWh`; with our plan `41.7 TWh oil + 333.3 TWh gas + $4.34B`; saving = difference ($10.4B at $80/$6). Barrel icons: 1 = $2B of freed oil.
+- Step 3, which fuel to replace: table for oil first / average slice / gas first with fuel value saved and net (value − $4.34B). Break-even prices: oil first $23.6/bbl, gas first $6.11/MMBtu. Oil first beats gas first whenever oil $/bbl ÷ gas $/MMBtu > 3.87. Line chart of net saving vs oil price for all three.
+- CO₂ cut does not depend on prices.
+
+### 07 · Materials: *"Four walls between the fuel and you."* (course-specific chapter)
 - SVG of four concentric rings, tappable, plus four tabs. Each shows material, 3 bullets and a red "Watch out" callout:
   1. **Fuel pellet**, UO₂ ceramic (melts ~2,800 °C; traps fission products; poor heat conduction, swelling/cracking).
   2. **Cladding**, zirconium alloy (low neutron absorption; hydride brittleness; fast steam reaction above ~1,200 °C, the Fukushima lesson).
@@ -156,13 +163,13 @@ Each chapter: small kicker (`01 TODAY`), a big uppercase title, a lead paragraph
   4. **Containment**, prestressed concrete with steel liner (tendons, leak-tight liner, ~1 m walls; desert-heat curing, tendon corrosion).
 - "Built for the Saudi climate" four small cards: hot Gulf seawater, desert heat, sand & dust, low seismicity.
 
-### 07 · Our vision: *"Decide now. Adapt later."*
+### 08 · Our vision: *"Decide now. Adapt later."*
 - Reactors take ~8 years to build; solar, wind and batteries 1–2. We tested 1–7 APR1400 units across 27 futures (interest rate 3/6/9% × battery price $75/150/250 × outage 12/24/48 h).
 - Bar chart of **worst-case regret ($B/yr)**, tappable: units 1–7 → 1.28, **0.65**, 1.30, 1.99, 2.83, 3.67, 4.50. Bar 2 is the pick (cyan). Detail tile shows base-case cost (4.36, 4.34, 4.32, 4.42, 5.00, 5.59, 6.17), regret, and in how many of the 27 futures it is cheapest (13, 0, 7, 7, 0, 0, 0).
 - Vertical roadmap with a gradient line: **2026 Decide** (2 × APR1400 at Khor Duwaiheen, reserve units 3–4) → **2027–30 Build the fast stuff** → **~2034 The reactors switch on** → **Beyond: Adapt** (add units 3–4 if financing is ~3%, otherwise add batteries).
 - Closing quote with a yellow left border: *"Three quarters of the oil we burn for power, sold instead of burned. And a grid that keeps running after the sun sets."*
 
-### 08 · Myth or fact? *"Test yourself."*
+### 09 · Myth or fact? *"Test yourself."*
 Six cards with Myth / Fact buttons; answering shows green (correct) or coral (wrong) and a one-paragraph explanation; a score appears after the last one.
 1. Nuclear makes the cheapest kWh in KSA → **Myth** (solar 1.24 ¢ vs APR1400 ~6.8 ¢).
 2. Each APR1400 frees ~44,000 barrels/day → **Fact**.

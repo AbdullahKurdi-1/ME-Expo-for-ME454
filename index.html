@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -305,24 +305,75 @@
       <div class="stat box reveal"><b>$4.3B</b><span>a year to run</span></div>
     </div>
 
-    <div class="card reveal">
-      <p class="card-title">Oil is worth more sold than burned</p>
-      <label class="range-label" for="oilPrice"><span>Oil export price</span><b id="oilPriceOut">$80 / barrel</b></label>
-      <input type="range" id="oilPrice" min="40" max="120" step="5" value="80">
-      <div class="barrels" id="barrels"></div>
-      <div class="ba-stats two">
-        <div><b id="oilValue" class="c-sun">$14.7B</b><span>a year of freed oil</span></div>
-        <div><b id="oilRatio">3.4×</b><span>what the clean fleet costs to run</span></div>
-      </div>
-      <p class="note">184 million barrels a year. Each APR1400 alone frees about 44,500 barrels a day. This is an opportunity value, not cash profit: the freed oil still needs export capacity and buyers.</p>
-    </div>
+    <p class="note reveal">How much is all that freed oil worth, and what if prices change? <a href="#cost">See the working in chapter 06 ↓</a></p>
+  </div>
   </div>
 </section>
 
-<!-- ============ 06 MATERIALS ============ -->
-<section id="materials" class="chapter" data-chapter="06 · MATERIALS">
+<!-- ============ 06 THE COST ============ -->
+<section id="cost" class="chapter" data-chapter="06 · THE COST">
   <div class="wrap">
-    <p class="kicker reveal"><span>06</span> Inside the APR1400</p>
+    <p class="kicker reveal"><span>06</span> The cost · oil &amp; gas prices</p>
+    <h2 class="reveal">What if oil or gas gets cheaper, or dearer?</h2>
+    <p class="lead reveal">An oil or gas plant pays for fuel every hour it runs. Our clean fleet has almost no fuel bill: it costs <b>$4.34B a year</b> whatever prices do. Move the prices and every line of the working below updates.</p>
+
+    <div class="card reveal prices">
+      <label class="range-label" for="pOil"><span><i class="dot oil"></i>Oil price</span><b id="pOilOut">$80 / barrel</b></label>
+      <input type="range" id="pOil" min="20" max="150" step="5" value="80">
+      <div class="chips preset" data-for="pOil"><button class="chip" data-v="50">$50</button><button class="chip on" data-v="80">$80</button><button class="chip" data-v="110">$110</button></div>
+
+      <label class="range-label" for="pGas"><span><i class="dot gas"></i>Gas price</span><b id="pGasOut">$6.00 / MMBtu</b></label>
+      <input type="range" id="pGas" min="1" max="20" step="0.5" value="6">
+      <div class="chips preset" data-for="pGas"><button class="chip" data-v="3">$3</button><button class="chip on" data-v="6">$6</button><button class="chip" data-v="12">$12</button></div>
+
+      <p class="note">We price fuel at what it could sell for abroad, because that is what the kingdom gives up when it burns it at home. For scale: Brent crude has mostly traded around $60–90 a barrel in recent years. Natural gas has ranged from about $2–4 per MMBtu in the US to about $10–14 for LNG in Asia.</p>
+    </div>
+
+    <div class="card reveal">
+      <p class="card-title"><span class="step">1</span> Fuel cost of one kWh</p>
+      <div class="calc" id="calc1"></div>
+      <div class="cost-bars fuel-bars">
+        <div class="cb"><span>Oil plant</span><div class="cb-track"><i id="fbOil" class="oil"></i></div><b id="fbOilV">11.8¢</b></div>
+        <div class="cb"><span>Gas plant</span><div class="cb-track"><i id="fbGas" class="gas"></i></div><b id="fbGasV">3.4¢</b></div>
+        <div class="cb"><span>Our plan</span><div class="cb-track"><i id="fbCln" class="nuc"></i></div><b>3.47¢</b></div>
+      </div>
+      <p class="unit-note">US cents per kWh · oil and gas = fuel only, our plan = everything (build, finance, O&amp;M, nuclear fuel)</p>
+      <p class="verdict" id="costVerdict1"></p>
+    </div>
+
+    <div class="card reveal">
+      <p class="card-title"><span class="step">2</span> The yearly fuel bill, today vs. our plan</p>
+      <div class="calc" id="calc2"></div>
+      <div class="ba-stats bill-stats">
+        <div><b id="billNow" class="c-co2">$31.0B</b><span>a year today</span></div>
+        <div><b id="billPlan">$20.6B</b><span>a year with our plan</span></div>
+        <div><b id="billSave" class="c-wind">$10.4B</b><span>saved every year</span></div>
+      </div>
+      <div class="barrels" id="barrels"></div>
+      <p class="unit-note">Freed oil · 1 barrel icon = $2B a year</p>
+    </div>
+
+    <div class="card reveal">
+      <p class="card-title"><span class="step">3</span> Which fuel should the clean 125 TWh replace?</p>
+      <table class="strat" id="stratTable">
+        <thead><tr><th>Replace…</th><th>Fuel saved</th><th>Net a year</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="unit-note">Net = value of the fuel no longer burned − $4.34B clean-fleet cost</p>
+      <div class="calc" id="calc3"></div>
+      <p class="verdict" id="costVerdict3"></p>
+      <svg id="costChart" class="chart" viewBox="0 0 320 190" aria-label="Net yearly saving versus oil price for each strategy"></svg>
+      <div class="chart-key"><span><i class="k-oil"></i>Oil first (our plan)</span><span><i class="k-avg"></i>Average slice</span><span><i class="k-gas"></i>Gas first</span></div>
+    </div>
+
+    <p class="note reveal">The CO₂ cut does not depend on prices: replacing oil first gives −34.7% at any price (chapter 02). Prices only change how much money the plan saves. The $4.34B a year already pays back the $49.4B build cost at a 6% real interest rate.</p>
+  </div>
+</section>
+
+<!-- ============ 07 MATERIALS ============ -->
+<section id="materials" class="chapter" data-chapter="07 · MATERIALS">
+  <div class="wrap">
+    <p class="kicker reveal"><span>07</span> Inside the APR1400</p>
     <h2 class="reveal">Four walls between the fuel and you.</h2>
     <p class="lead reveal">Reactor safety is a materials problem. Each barrier is built from a material picked for what radiation, heat and water do to it over 60 years. Tap a layer.</p>
 
@@ -348,10 +399,10 @@
   </div>
 </section>
 
-<!-- ============ 07 VISION ============ -->
-<section id="vision" class="chapter" data-chapter="07 · OUR VISION">
+<!-- ============ 08 VISION ============ -->
+<section id="vision" class="chapter" data-chapter="08 · OUR VISION">
   <div class="wrap">
-    <p class="kicker reveal"><span>07</span> Our vision</p>
+    <p class="kicker reveal"><span>08</span> Our vision</p>
     <h2 class="reveal">Decide now. Adapt later.</h2>
     <p class="lead reveal">A reactor takes about 8 years to build; solar, wind and batteries take 1 to 2. So the reactor count is the one choice we must lock in today. We tested 1 to 7 reactors across 27 possible futures (interest rate × battery price × outage length). Tap a bar.</p>
 
@@ -374,10 +425,10 @@
   </div>
 </section>
 
-<!-- ============ 08 QUIZ ============ -->
-<section id="quiz" class="chapter" data-chapter="08 · MYTH OR FACT">
+<!-- ============ 09 QUIZ ============ -->
+<section id="quiz" class="chapter" data-chapter="09 · MYTH OR FACT">
   <div class="wrap">
-    <p class="kicker reveal"><span>08</span> Myth or fact?</p>
+    <p class="kicker reveal"><span>09</span> Myth or fact?</p>
     <h2 class="reveal">Test yourself.</h2>
     <p class="lead reveal">Honest engineering includes saying where nuclear is <em>not</em> the answer.</p>
     <div class="quiz" id="quizBox"></div>
@@ -407,6 +458,7 @@
       <p>Baseline: 500 TWh, one third oil (40% efficient), two thirds gas (60% efficient), using the course "Fuels: energy and carbon" factors. Lifecycle CO₂ uses IPCC AR5 medians (nuclear 12, wind ≈12, solar 48 g/kWh), giving final emissions of 215 − 78.75 + 4.1 = 140.3 Mt/yr.</p>
       <p>Costs are levelized at a 6% real discount rate with interest during construction, O&amp;M and fuel. APR1400 6.8 ¢/kWh, SMR 11.1 ¢/kWh. Solar and wind use real Saudi auction tariffs (1.24 ¢ and 1.99 ¢).</p>
       <p>The mix comes from a mixed-integer program (SciPy / HiGHS) with energy, carbon, 24-hour firm-power (5.71 GW) and renewable-balance constraints.</p>
+      <p>Fuel cost: oil plant 3.6 GJ ÷ 0.40 ÷ 6.12 GJ/bbl = 1.471 barrels per MWh; gas plant 3.6 GJ ÷ 0.60 ÷ 1.055 GJ/MMBtu = 5.687 MMBtu per MWh. Fuel is valued at export (opportunity) prices, not the regulated domestic price. Existing plants are counted at fuel cost only, because they are already built.</p>
       <p><b>Robustness flag:</b> the 30% target holds only if the gas fleet averages at least 45.5% efficiency. We assume 60% (all modern combined-cycle).</p>
     </details>
     <details>
@@ -434,7 +486,7 @@
 
 </main>
 
-<script src="js/main.js"></script>
+<script src="js/main.js?v=4"></script>
 <script src="js/menu.js" data-home="./" data-game="game/" data-dive="core-dive/" data-current="story"></script>
 </body>
 </html>

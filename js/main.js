@@ -354,25 +354,140 @@
     })(t0);
   }, { threshold: 0.6 }).observe($("#baBar"));
 
-  /* oil price */
-  const oilPrice = $("#oilPrice"), barrels = $("#barrels");
+  /* ---------------- 06 cost: oil & gas prices ---------------- */
+  // All numbers follow the brief's baseline: 166.7 TWh oil (40% efficient), 333.3 TWh gas (60%),
+  // 125 TWh clean at $4.34B a year all-in. TWh × $/MWh ÷ 1000 = $B.
+  const C = { ETA_OIL: 0.40, ETA_GAS: 0.60, GJ_BBL: 6.12, GJ_MMBTU: 1.055056, OIL: 166.7, GAS: 333.3, CLEAN: 125, COST: 4.34 };
+  const GJ_OIL = 3.6 / C.ETA_OIL, GJ_GAS = 3.6 / C.ETA_GAS;   // GJ of fuel per MWh of electricity
+  const BBL = GJ_OIL / C.GJ_BBL, MMBTU = GJ_GAS / C.GJ_MMBTU; // 1.471 bbl/MWh, 5.687 MMBtu/MWh
+  const CLEAN_C = (C.COST / C.CLEAN) * 100;                   // 3.47 ¢/kWh
+  const STRATS = [
+    { id: "oil", name: "Oil first", sub: "our plan", oil: 125, gas: 0 },
+    { id: "avg", name: "Average slice", sub: "⅓ oil, ⅔ gas", oil: 125 / 3, gas: 250 / 3 },
+    { id: "gas", name: "Gas first", sub: "", oil: 0, gas: 125 },
+  ];
+  const pOil = $("#pOil"), pGas = $("#pGas"), barrels = $("#barrels");
+  const usd = (v, d = 1) => (v < 0 ? "−$" : "$") + fmt(Math.abs(v), d);
+  const row = (k, expr, res) => `<div class="cr"><span class="ck">${k}</span><span class="cv">${expr} = <b>${res}</b></span></div>`;
+  const head = (t, cls = "") => `<div class="ch ${cls}">${t}</div>`;
   const barrelSVG = `<svg viewBox="0 0 20 26" aria-hidden="true"><rect x="2" y="1" width="16" height="24" rx="4" fill="#ffc93c"/><rect x="2" y="7" width="16" height="2" fill="#0f1330" opacity=".35"/><rect x="2" y="17" width="16" height="2" fill="#0f1330" opacity=".35"/></svg>`;
-  for (let i = 0; i < 12; i++) barrels.insertAdjacentHTML("beforeend", barrelSVG);
-  function updateOil() {
-    const p = +oilPrice.value;
-    paintRange(oilPrice);
-    const value = 0.1838 * p; // 184 M bbl/yr × price → $B
-    $("#oilPriceOut").textContent = "$" + p + " / barrel";
-    $("#oilValue").textContent = "$" + value.toFixed(1) + "B";
-    $("#oilRatio").textContent = (value / 4.34).toFixed(1) + "×";
-    const lit = Math.round(value / 2);
-    $$("svg", barrels).forEach((s, i) => s.classList.toggle("off", i >= lit));
-  }
-  oilPrice.addEventListener("input", updateOil);
-  updateOil();
-  barrels.insertAdjacentHTML("afterend", '<p class="unit-note">1 barrel icon = $2B a year</p>');
+  for (let i = 0; i < 14; i++) barrels.insertAdjacentHTML("beforeend", barrelSVG);
 
-  /* ---------------- 06 materials ---------------- */
+  // chart: net yearly saving ($B) vs oil price, one line per strategy
+  const cc = $("#costChart");
+  const kx0 = 34, kx1 = 312, ky0 = 10, ky1 = 150, PX0 = 20, PX1 = 150, VMIN = -6, VMAX = 26;
+  const KX = (p) => kx0 + ((p - PX0) / (PX1 - PX0)) * (kx1 - kx0);
+  const KY = (v) => ky1 - ((clamp(v, VMIN, VMAX) - VMIN) / (VMAX - VMIN)) * (ky1 - ky0);
+  [-5, 0, 5, 10, 15, 20, 25].forEach((v) => {
+    el("line", { x1: kx0, x2: kx1, y1: KY(v), y2: KY(v), stroke: v === 0 ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.08)", "stroke-dasharray": v === 0 ? "4 3" : "" }, cc);
+    if (v % 10 === 0 || v === -5) el("text", { x: kx0 - 5, y: KY(v) + 3, "text-anchor": "end" }, cc).textContent = (v < 0 ? "−$" : "$") + Math.abs(v) + "B";
+  });
+  [20, 50, 80, 110, 150].forEach((p) => { el("text", { x: KX(p), y: ky1 + 14, "text-anchor": "middle" }, cc).textContent = "$" + p; });
+  el("text", { x: kx1, y: ky1 + 28, "text-anchor": "end" }, cc).textContent = "oil price, $ per barrel →";
+  el("text", { x: kx1, y: KY(0) + 12, "text-anchor": "end", style: "fill:#ff6b5e" }, cc).textContent = "below 0: plan loses money";
+  const COL = { oil: "#ff8f3c", avg: "#eef1ff", gas: "#8f86ff" };
+  const lines = {}, dots = {};
+  STRATS.forEach((st) => {
+    lines[st.id] = el("line", { stroke: COL[st.id], "stroke-width": st.id === "oil" ? 3 : 2, "stroke-dasharray": st.id === "avg" ? "5 4" : "", "stroke-linecap": "round" }, cc);
+  });
+  const kCursor = el("line", { y1: ky0, y2: ky1, stroke: "#ffc93c", "stroke-width": 1.5, "stroke-dasharray": "3 3" }, cc);
+  const beDot = el("circle", { r: 3.5, fill: "#0a0d24", stroke: "#ff8f3c", "stroke-width": 2 }, cc);
+  const beT = el("text", { "text-anchor": "start", style: "fill:#ff8f3c" }, cc);
+  STRATS.forEach((st) => { dots[st.id] = el("circle", { r: 4.5, fill: COL[st.id], stroke: "#0a0d24", "stroke-width": 2 }, cc); });
+
+  const worth = (st, p, g) => (st.oil * BBL * p + st.gas * MMBTU * g) / 1000; // $B a year of fuel no longer burned
+
+  function updateCost() {
+    const p = +pOil.value, g = +pGas.value;
+    paintRange(pOil); paintRange(pGas);
+    $("#pOilOut").textContent = "$" + p + " / barrel";
+    $("#pGasOut").textContent = "$" + g.toFixed(2) + " / MMBtu";
+    $$(".preset").forEach((box) => { const v = +$("#" + box.dataset.for).value; $$(".chip", box).forEach((c) => c.classList.toggle("on", +c.dataset.v === v)); });
+
+    // step 1: fuel cost per MWh / kWh
+    const oilMWh = BBL * p, gasMWh = MMBTU * g;   // $/MWh
+    const oilC = oilMWh / 10, gasC = gasMWh / 10; // ¢/kWh
+    $("#calc1").innerHTML =
+      head("Oil plant", "h-oil") +
+      row("fuel heat per MWh", "3.6 GJ ÷ 0.40", "9.00 GJ") +
+      row("barrels per MWh", "9.00 GJ ÷ 6.12 GJ/bbl", BBL.toFixed(3) + " bbl") +
+      row("fuel cost", BBL.toFixed(3) + " bbl × $" + p, "$" + oilMWh.toFixed(1) + "/MWh = " + oilC.toFixed(2) + "¢/kWh") +
+      head("Gas plant", "h-gas") +
+      row("fuel heat per MWh", "3.6 GJ ÷ 0.60", "6.00 GJ") +
+      row("MMBtu per MWh", "6.00 GJ ÷ 1.055 GJ/MMBtu", MMBTU.toFixed(3) + " MMBtu") +
+      row("fuel cost", MMBTU.toFixed(3) + " MMBtu × $" + g.toFixed(2), "$" + gasMWh.toFixed(1) + "/MWh = " + gasC.toFixed(2) + "¢/kWh") +
+      head("Our clean plan", "h-nuc") +
+      row("all-in cost", "$4.34B ÷ 125 TWh", CLEAN_C.toFixed(2) + "¢/kWh, at any oil or gas price");
+    const sc = Math.max(oilC, gasC, CLEAN_C) * 1.08;
+    $("#fbOil").style.width = (oilC / sc) * 100 + "%"; $("#fbOilV").textContent = oilC.toFixed(1) + "¢";
+    $("#fbGas").style.width = (gasC / sc) * 100 + "%"; $("#fbGasV").textContent = gasC.toFixed(1) + "¢";
+    $("#fbCln").style.width = (CLEAN_C / sc) * 100 + "%";
+    const r = oilC / CLEAN_C;
+    $("#costVerdict1").innerHTML = oilC > CLEAN_C
+      ? `Burning oil costs <span class="c-oil">${r.toFixed(1)}×</span> more per kWh than our whole clean plan, in fuel alone.`
+      : `At $${p} a barrel, oil fuel is cheaper per kWh than our plan. Oil would have to stay this low for 60 years.`;
+
+    // step 2: yearly bill
+    const oilB = (C.OIL * oilMWh) / 1000, gasB = (C.GAS * gasMWh) / 1000, left = C.OIL - C.CLEAN;
+    const oilB2 = (left * oilMWh) / 1000, now = oilB + gasB, plan = oilB2 + gasB + C.COST, save = now - plan;
+    $("#calc2").innerHTML =
+      head("Today") +
+      row("oil", "166.7 TWh × $" + oilMWh.toFixed(1) + "/MWh", usd(oilB) + "B") +
+      row("gas", "333.3 TWh × $" + gasMWh.toFixed(1) + "/MWh", usd(gasB) + "B") +
+      row("total", usd(oilB) + "B + " + usd(gasB) + "B", usd(now) + "B a year") +
+      head("With our plan (125 TWh of oil replaced)") +
+      row("oil", left.toFixed(1) + " TWh × $" + oilMWh.toFixed(1) + "/MWh", usd(oilB2) + "B") +
+      row("gas", "333.3 TWh × $" + gasMWh.toFixed(1) + "/MWh", usd(gasB) + "B") +
+      row("clean fleet", "125 TWh, all-in", "$4.34B") +
+      row("total", usd(oilB2) + "B + " + usd(gasB) + "B + $4.34B", usd(plan) + "B a year") +
+      head("Saving", "h-save") +
+      row("", usd(now) + "B − " + usd(plan) + "B", usd(save) + "B a year");
+    $("#billNow").textContent = usd(now) + "B";
+    $("#billPlan").textContent = usd(plan) + "B";
+    const bs = $("#billSave"); bs.textContent = usd(save) + "B"; bs.className = save >= 0 ? "c-wind" : "c-co2";
+    const freed = (C.CLEAN * oilMWh) / 1000;
+    $$("svg", barrels).forEach((s, i) => s.classList.toggle("off", i >= Math.round(freed / 2)));
+
+    // step 3: strategies
+    const nets = STRATS.map((st) => worth(st, p, g) - C.COST);
+    const best = nets.indexOf(Math.max(...nets));
+    $("#stratTable tbody").innerHTML = STRATS.map((st, i) => {
+      const fuel = [st.oil ? fmt(st.oil * BBL) + "M bbl" : "", st.gas ? fmt(st.gas * MMBTU) + "M MMBtu" : ""].filter(Boolean).join(" + ");
+      return `<tr class="s-${st.id}${i === best ? " best" : ""}"><td><b>${st.name}</b>${st.sub ? `<small>${st.sub}</small>` : ""}</td>
+        <td>${usd(worth(st, p, g))}B<small>${fuel}</small></td><td class="${nets[i] >= 0 ? "pos" : "neg"}">${usd(nets[i])}B</td></tr>`;
+    }).join("");
+    const beOil = (C.COST * 1000) / (C.CLEAN * BBL), beGas = (C.COST * 1000) / (C.CLEAN * MMBTU), ratio = MMBTU / BBL;
+    $("#calc3").innerHTML =
+      head("Break-even prices") +
+      row("oil first", "$4.34B × 1000 ÷ (125 TWh × " + BBL.toFixed(3) + ")", "$" + beOil.toFixed(1) + "/bbl") +
+      row("gas first", "$4.34B × 1000 ÷ (125 TWh × " + MMBTU.toFixed(3) + ")", "$" + beGas.toFixed(2) + "/MMBtu") +
+      head("When does oil first beat gas first?") +
+      row("tie when", "price of oil ÷ price of gas = " + MMBTU.toFixed(3) + " ÷ " + BBL.toFixed(3), ratio.toFixed(2)) +
+      row("right now", "$" + p + " ÷ $" + g.toFixed(2), (p / g).toFixed(1));
+    const oilWins = p / g > ratio;
+    $("#costVerdict3").innerHTML = (oilWins
+      ? `<span class="c-oil">Oil first saves the most</span> because a barrel costs ${(p / g).toFixed(1)}× an MMBtu (more than ${ratio.toFixed(2)}×).`
+      : `<span class="c-gas">At these prices gas first saves more money</span>, but it misses the 30% CO₂ target (chapter 02).`) +
+      (nets[0] >= 0 ? ` Our plan pays for itself above $${beOil.toFixed(0)} a barrel.` : ` Below $${beOil.toFixed(0)} a barrel our plan costs more than the oil it saves.`);
+
+    // chart
+    STRATS.forEach((st, i) => {
+      const a = worth(st, PX0, g) - C.COST, b = worth(st, PX1, g) - C.COST;
+      lines[st.id].setAttribute("x1", KX(PX0)); lines[st.id].setAttribute("y1", KY(a));
+      lines[st.id].setAttribute("x2", KX(PX1)); lines[st.id].setAttribute("y2", KY(b));
+      dots[st.id].setAttribute("cx", KX(p)); dots[st.id].setAttribute("cy", KY(nets[i]));
+    });
+    kCursor.setAttribute("x1", KX(p)); kCursor.setAttribute("x2", KX(p));
+    beDot.setAttribute("cx", KX(beOil)); beDot.setAttribute("cy", KY(0));
+    beT.setAttribute("x", KX(beOil) + 6); beT.setAttribute("y", KY(0) + 13); beT.textContent = "break-even $" + beOil.toFixed(0);
+  }
+  [pOil, pGas].forEach((i) => i.addEventListener("input", updateCost));
+  $$(".preset .chip").forEach((c) => c.addEventListener("click", () => {
+    $("#" + c.parentNode.dataset.for).value = c.dataset.v; updateCost();
+  }));
+  updateCost();
+
+  /* ---------------- 07 materials ---------------- */
   const barriers = [
     {
       tab: "Pellet", name: "Fuel pellet", mat: "Uranium dioxide (UO₂) ceramic",
@@ -412,7 +527,7 @@
   }
   selectBarrier(0);
 
-  /* ---------------- 07 regret ---------------- */
+  /* ---------------- 08 regret ---------------- */
   const regretData = [
     { n: 1, base: 4.36, worst: 1.28, avg: 0.31, opt: 13, msg: "Cheapest in 13 of the 27 futures. But if batteries stay expensive or outages run long, it overpays by up to $1.28B a year." },
     { n: 2, base: 4.34, worst: 0.65, avg: 0.30, opt: 0, msg: "Our pick. Never the very cheapest, but never far off: whatever the future, it overpays by at most $0.65B a year, the lowest risk of any option." },
@@ -452,7 +567,7 @@
   }
   selectRegret(1);
 
-  /* ---------------- 08 quiz ---------------- */
+  /* ---------------- 09 quiz ---------------- */
   const quiz = [
     { s: "Nuclear makes the cheapest kWh in Saudi Arabia.", a: "myth", why: "Solar was bid at 1.24 ¢/kWh at Sudair. An APR1400 costs about 6.8 ¢/kWh. Nuclear earns its place with firm power, not cheap energy." },
     { s: "Each APR1400 frees about 44,000 barrels of oil a day.", a: "fact", why: "11.04 TWh a year at 40% oil-plant efficiency is about 44,500 barrels a day, worth around $1.3B a year at $80." },
